@@ -2240,9 +2240,27 @@ let lastOutputText = '';
 let aiCooldownActive = false;
 
 function openCodeLab() {
-    ['screen-setup', 'screen-game', 'screen-results'].forEach(id => {
+    // 1. Lock Code Lab behind Pro
+    if (localStorage.getItem('codequest_pro_unlocked') !== 'true') {
+        if (typeof openProModal === 'function') {
+            openProModal();
+        } else {
+            alert('Please unlock CodeQuest Pro to access Live Code Lab!');
+        }
+        return;
+    }
+
+    // 2. Hide all other screens (including pro-hub-section)
+    ['screen-setup', 'screen-game', 'screen-results', 'pro-hub-section'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+    });
+
+    // 3. Show Code Lab
+    document.getElementById('screen-codelab').classList.remove('hidden');
+    const editor = document.getElementById('codelab-editor');
+    if (editor && !editor.value.trim()) loadCodeLabTemplate();
+}
     });
     document.getElementById('screen-codelab').classList.remove('hidden');
     const editor = document.getElementById('codelab-editor');
