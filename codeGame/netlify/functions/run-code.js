@@ -15,8 +15,8 @@ exports.handler = async (event) => {
         }
 
         const compilerMap = {
-            c: 'gcc-14',
-            java: 'openjdk-21',
+            c: 'gcc-15',
+            java: 'openjdk-25',
             python: 'python-3.14'
         };
 
