@@ -20,6 +20,17 @@ exports.handler = async (event) => {
             python: 'python-3.14'
         };
 
+        const langKey = (language || '').toLowerCase().trim();
+        const selectedCompiler = compilerMap[langKey];
+
+        if (!selectedCompiler) {
+            return {
+                statusCode: 400,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ output: '', error: `Unknown language sent from frontend: "${language}"` })
+            };
+        }
+
         const response = await fetch('https://api.onlinecompiler.io/api/run-code-sync/', {
             method: 'POST',
             headers: {
@@ -27,7 +38,7 @@ exports.handler = async (event) => {
                 'Authorization': apiKey
             },
             body: JSON.stringify({
-                compiler: compilerMap[language] || 'python-3.14',
+                compiler: selectedCompiler,
                 code: code || '',
                 input: stdin || ''
             })
@@ -39,7 +50,7 @@ exports.handler = async (event) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 output: data.output || '',
-                error: data.error || ''
+                error: data.error || data.message || (!response.ok ? `API error (${response.status}): ${JSON.stringify(data)}` : '')
             })
         };
     } catch (err) {
