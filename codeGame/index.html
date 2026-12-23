@@ -1923,10 +1923,10 @@
             window.isProPackRun = true;
             startProTimer(limit * 60);
             saveProProgress();
-
-            document.getElementById('screen-setup').classList.add('hidden');
-            document.getElementById('screen-results').classList.add('hidden');
-            document.getElementById('screen-game').classList.remove('hidden');
+document.getElementById('screen-setup').classList.add('hidden');
+document.getElementById('pro-hub-section')?.classList.add('hidden');
+document.getElementById('screen-results').classList.add('hidden');
+document.getElementById('screen-game').classList.remove('hidden');
 
             if (typeof loadQuestion === 'function')
             {
@@ -2252,6 +2252,7 @@ function openCodeLab() {
 function closeCodeLab() {
     document.getElementById('screen-codelab').classList.add('hidden');
     document.getElementById('screen-setup').classList.remove('hidden');
+    document.getElementById('pro-hub-section')?.classList.remove('hidden');
 }
 
 function loadCodeLabTemplate() {
