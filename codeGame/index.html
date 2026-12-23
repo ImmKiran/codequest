@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest — Interactive CS Coding Quiz Game</title>
+    <!-- Tailwind CSS for responsive layout & utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for UI, JetBrains Mono for code blocks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Custom Theme & Animations */
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(20, 27, 45, 0.72);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.12), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.14), transparent 38%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 40%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Compact Card Sizing to Fit on One Screen */
+        .topic-card {
+            padding: 0.75rem 0.9rem !important;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.25);
+        }
+
+        .topic-card.selected {
+            border-color: #38bdf8;
+            background: linear-gradient(145deg, rgba(14, 165, 233, 0.22), rgba(88, 28, 135, 0.22));
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 12px 28px -12px rgba(56, 189, 248, 0.35);
+        }
+
+        .mode-btn,
+        .length-btn {
+            padding: 0.65rem 0.85rem !important;
+        }
+
+        .mode-btn.selected {
+            border-color: #a855f7;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.16));
+            box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5);
+        }
+
+        .length-btn.selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .answer-btn {
+            transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .answer-btn:not(:disabled):hover {
+            transform: translateX(4px);
+            border-color: rgba(56, 189, 248, 0.65);
+            background-color: rgba(30, 41, 59, 0.9);
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-6px);
+            }
+
+            80% {
+                transform: translateX(6px);
+            }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+            }
+
+            50% {
+                box-shadow: 0 0 32px rgba(16, 185, 129, 0.7);
+            }
+        }
+
+        .correct-glow {
+            animation: pulseGlow 0.9s ease;
+        }
+
+        /* Confetti Particle Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Syntax Highlighting Classes */
+        .tok-kw {
+            color: #c084fc;
+            font-weight: 600;
+        }
+
+        /* Keywords */
+        .tok-fn {
+            color: #38bdf8;
+        }
+
+        /* Functions */
+        .tok-str {
+            color: #34d399;
+        }
+
+        /* Strings */
+        .tok-num {
+            color: #fbbf24;
+        }
+
+        /* Numbers */
+        .tok-cmt {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        /* Comments */
+        .tok-typ {
+            color: #f472b6;
+        }
+
+        /* Types */
+
+        /* Review Wrong Answers Section */
+        .review-wrap {
+            width: min(640px, 94vw);
+            margin: 18px auto 0;
+            text-align: left;
+            max-height: 46vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 4px;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-left: 4px solid #f43f5e;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .review-card .rq {
+            font-weight: 700;
+            font-size: 14.5px;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
+
+        .review-card pre {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 6px 0 8px;
+            color: #e2e8f0;
+        }
+
+        .review-card .ra-wrong {
+            font-size: 13px;
+            color: #fda4af;
+            margin: 2px 0;
+        }
+
+        .review-card .ra-right {
+            font-size: 13px;
+            color: #86efac;
+            margin: 2px 0;
+            font-weight: 600;
+        }
+
+        .review-card .ra-exp {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.12);
+            line-height: 1.45;
+        }
+
+        .review-perfect {
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #bbf7d0;
+            font-weight: 700;
+        }
+
+        /* Clean Instant Light Mode */
+        html.light-mode {
+            filter: invert(0.92) hue-rotate(180deg);
+            background: #f8fafc !important;
+        }
+
+        /* Keep icons, images, and toggle button natural in Light Mode */
+        html.light-mode img,
+        html.light-mode svg,
+        html.light-mode #theme-toggle-btn {
+            filter: invert(1) hue-rotate(180deg);
+        }
+
+        #nl-badge-frame {
+  display: none !important;
+}
+    </style>
+</head>
+
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+    <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
+        class="fixed top-4 right-4 z-40 px-2 py-1 rounded-full text-xs font-bold bg-slate-800 border border-slate-600 text-amber-300 shadow-lg hover:border-amber-400 transition">
+        ☀️ Light
+    </button>
+    <button type="button" onclick="openCodeLab()"
+    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition">
+    💻 Code Lab
+</button>
+
+    <!-- Confetti Overlay Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 py-6 sm:py-10 min-h-screen flex flex-col">
+
+        <!-- Persistent Top Bar -->
+        <header class="flex items-center justify-between mb-6 sm:mb-8">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-sky-500/25">
+                    <span class="font-mono-code font-bold text-white text-lg">&lt;/&gt;</span>
+                </div>
+                <div>
+                    <h1
+                        class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-sky-300 via-indigo-200 to-purple-300 bg-clip-text text-transparent">
+                        CodeQuest
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 -mt-0.5">Interactive CS Quiz Arena</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Sound Effects"
+                    class="glass px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:border-sky-400/50 transition flex items-center gap-1.5">
+                    <span id="sound-icon">🔊</span>
+                    <span class="hidden sm:inline" id="sound-label">Sound On</span>
+                </button>
+                <button type="button" onclick="openProModal()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:opacity-90 transition shadow-md flex items-center gap-1">
+                    <span>⚡ Pro</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== SCREEN 1: SETUP ==================== -->
+        <main id="screen-setup" class="flex-1 flex flex-col justify-center animate-pop">
+            <div class="text-center mb-8">
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-400/25 mb-3">
+                    🚀 Level Up Your CS Fundamentals
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+                    Pick Your Topic &amp; Game Mode
+                </h2>
+                <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+                    Test your skills with output prediction, bug hunts, and core CS concepts. Build streaks, beat the
+                    clock, and earn your developer rank.
+                </p>
+            </div>
+
+            <!-- Step 1: Topic Selection Grid -->
+            <section class="mb-7">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
+                        1. Choose Subject
+                    </h3>
+                    <span class="text-xs text-slate-400">Best scores saved locally</span>
+                </div>
+                <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- Step 2: Game Mode & Length -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+                <!-- Game Mode -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">
+                        2. Game Style
+                    </h3>
+                    <div id="mode-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Quiz Length -->
+                <div>
+                    <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">
+                        3. Questions
+                    </h3>
+                    <div class="grid grid-cols-3 gap-2 h-[calc(100%-28px)] min-h-[74px]">
+                        <button type="button" onclick="selectLength(5)" id="len-5"
+                            class="length-btn selected glass rounded-2xl p-2 flex flex-col items-center justify-center transition hover:border-emerald-400/50">
+                            <span class="text-lg font-extrabold">5</span>
+                            <span class="text-[10px] text-slate-400">Quick</span>
+                        </button>
+                        <button type="button" onclick="selectLength(8)" id="len-8"
+                            class="length-btn glass rounded-2xl p-2 flex flex-col items-center justify-center transition hover:border-emerald-400/50">
+                            <span class="text-lg font-extrabold">8</span>
+                            <span class="text-[10px] text-slate-400">Standard</span>
+                        </button>
+                        <button type="button" onclick="selectLength(15)" id="len-15"
+                            class="length-btn glass rounded-2xl p-2 flex flex-col items-center justify-center transition hover:border-emerald-400/50">
+                            <span class="text-lg font-extrabold">15</span>
+                            <span class="text-[10px] text-slate-400">Mock Test</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Start Button -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" onclick="startGame()"
+                    class="w-full sm:w-auto px-10 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:via-indigo-400 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Start Game</span>
+                    <span>⚡</span>
+                </button>
+
+            </div>
+            <!-- Pro Placement Hub Section -->
+            <section id="pro-hub-section" class="mt-8 w-full">
+                <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/30 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span
+                                class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider">
+                                ⚡ CodeQuest Pro
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">Placement Pack Hub</h3>
+                        </div>
+                        <span id="pro-hub-badge"
+                            class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            🔒 Locked
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Card 1: Mock Test -->
+                        <div
+                            class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-white text-sm mb-1">🎯 Placement Mock Pack</h4>
+                                <p class="text-xs text-slate-400 mb-3">Interview-level MCQs with detailed step-by-step
+                                    explanations.</p>
+                            </div>
+                            <div class="mb-2.5">
+                                <select id="pro-subject-filter"
+                                    class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 focus:border-amber-400 focus:outline-none">
+                                    <option value="all">All Subjects (Mixed)</option>
+                                    <option value="c">C Programming</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="java">Java</option>
+                                    <option value="python">Python</option>
+                                    <option value="dsa">DSA</option>
+                                    <option value="dbms">DBMS</option>
+                                    <option value="os">Operating Systems</option>
+                                    <option value="cn">Computer Networks</option>
+                                    <option value="sql">SQL</option>
+                                    <option value="web">Web Tech</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-center gap-2 mb-3" id="pro-count-selector">
+                                <button type="button" onclick="setProCount(10)" id="pro-cnt-10"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
+                                    Quick 10
+                                </button>
+                                <button type="button" onclick="setProCount(20)" id="pro-cnt-20"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
+                                    Half 20
+                                </button>
+                                <button type="button" onclick="setProCount(40)" id="pro-cnt-40"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400">
+                                    Full 40
+                                </button>
+                            </div>
+                            <button type="button" onclick="startProPack()"
+                                class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:opacity-90 transition">
+                                Start Placement Pack
+                            </button>
+                        </div>
+
+                        <!-- Card 2: PDF Cheat Sheets -->
+                        <div
+                            class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-white text-sm mb-1">📄 PDF Cheat Sheets</h4>
+                                <p class="text-xs text-slate-400 mb-3">Quick last-minute revision notes for C, Python,
+                                    DSA &amp; CN.</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="cheatsheets/c-cheatsheet.pdf" target="_blank"
+                                    onclick="return checkProDownload()"
+                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    C Notes
+                                </a>
+                                <a href="cheatsheets/python-cheatsheet.pdf" target="_blank"
+                                    onclick="return checkProDownload()"
+                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    Python Notes
+                                </a>
+                                <a href="cheatsheets/dsa-cheatsheet.pdf" target="_blank"
+                                    onclick="return checkProDownload()"
+                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    DSA Notes
+                                </a>
+                                <a href="cheatsheets/cn-cheatsheet.pdf" target="_blank"
+                                    onclick="return checkProDownload()"
+                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    CN Notes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+
+        <!-- ==================== SCREEN 2: GAMEPLAY ==================== -->
+        <main id="screen-game" class="hidden flex-1 flex flex-col animate-pop">
+            <div id="pro-test-timer"
+                class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3">
+                <span>⏱️</span>
+                <span id="pro-timer-display">10:00</span>
+            </div>
+            <button type="button" id="btn-bookmark-q" onclick="toggleBookmarkCurrent()"
+                class="ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold mb-3 hover:border-amber-400 hover:text-amber-300 transition">
+                <span id="bookmark-icon">☆</span>
+                <span id="bookmark-label">Bookmark</span>
+            </button>
+            <!-- Game Header Bar -->
+            <div class="glass rounded-2xl p-3.5 sm:p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="goHome()"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                            ← Back to Topics
+                        </button>
+                        <span id="badge-topic"
+                            class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                            Topic
+                        </span>
+                        <span id="badge-mode"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                            Mode
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3 sm:gap-4 text-sm font-bold">
+                        <!-- Lives (Survival Mode) -->
+                        <div id="lives-display" class="hidden items-center gap-1 text-base" title="Lives remaining">
+                            <span>❤️</span><span>❤️</span><span>❤️</span>
+                        </div>
+                        <!-- Streak -->
+                        <div id="streak-badge"
+                            class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold">
+                            🔥 x2
+                        </div>
+                        <!-- Score -->
+                        <div
+                            class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                            Score: <span id="score-display">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress & Timer Bars -->
+                <div class="flex items-center gap-3 text-xs text-slate-400">
+                    <span id="progress-text" class="whitespace-nowrap font-semibold text-slate-300">Q 1 / 5</span>
+                    <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progress-bar"
+                            class="h-full bg-gradient-to-r from-sky-400 to-purple-500 rounded-full transition-all duration-300"
+                            style="width: 20%;"></div>
+                    </div>
+                    <span id="timer-text" class="hidden whitespace-nowrap font-mono-code font-bold text-amber-300">⏱
+                        20s</span>
+                </div>
+                <!-- Time Attack Bar -->
+                <div id="timer-bar-wrap" class="hidden mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="timer-bar"
+                        class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200"
+                        style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass rounded-3xl p-5 sm:p-7 mb-5 shadow-2xl">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="q-type-badge"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                        Output Predictor
+                    </span>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">Keys: 1-4 or A-D to answer</span>
+                </div>
+
+                <h2 id="q-prompt" class="text-lg sm:text-xl font-bold text-white leading-snug mb-4">
+                    Question prompt goes here...
+                </h2>
+
+                <!-- Formatted Code Block (optional per question) -->
+                <div id="q-code-wrap"
+                    class="hidden mb-5 rounded-2xl overflow-hidden border border-slate-700/70 bg-[#0d1117]">
+                    <div
+                        class="flex items-center justify-between px-4 py-2 bg-slate-800/70 border-b border-slate-700/60">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                        </div>
+                        <span id="q-lang-label" class="text-[11px] font-mono-code text-slate-400 uppercase">code</span>
+                    </div>
+                    <pre id="q-code"
+                        class="p-4 text-xs sm:text-sm font-mono-code text-slate-100 overflow-x-auto leading-relaxed"></pre>
+                </div>
+
+                <!-- 4 Answer Buttons -->
+                <div id="answers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Feedback & Explanation Box -->
+            <div id="feedback-box" class="hidden glass rounded-2xl p-4 sm:p-5 border animate-pop">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="fb-icon" class="text-xl">✅</span>
+                            <h3 id="fb-title" class="font-bold text-base">Correct!</h3>
+                        </div>
+                        <p id="fb-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                    <button type="button" id="next-btn" onclick="nextQuestion()"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 shadow-md transition whitespace-nowrap">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== SCREEN 3: RESULTS ==================== -->
+        <main id="screen-results" class="hidden flex-1 flex flex-col justify-center animate-pop">
+            <div class="glass rounded-3xl p-6 sm:p-9 text-center shadow-2xl mb-6">
+                <div
+                    class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-4xl shadow-lg shadow-amber-500/25 mb-4">
+                    <span id="res-trophy">🏆</span>
+                </div>
+                <p id="res-rank" class="text-xs font-bold uppercase tracking-widest text-sky-400 mb-1">Code Master</p>
+                <h2 id="res-headline" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Quest Complete!</h2>
+                <p id="res-subtitle" class="text-sm text-slate-400 mb-6"></p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                    <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-3.5">
+                        <div class="text-xs text-slate-400 mb-1">Final Score</div>
+                        <div id="res-score" class="text-2xl font-extrabold text-emerald-400">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-3.5">
+                        <div class="text-xs text-slate-400 mb-1">Accuracy</div>
+                        <div id="res-accuracy" class="text-2xl font-extrabold text-sky-400">0%</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-3.5">
+                        <div class="text-xs text-slate-400 mb-1">Best Streak</div>
+                        <div id="res-streak" class="text-2xl font-extrabold text-amber-400">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-3.5">
+                        <div class="text-xs text-slate-400 mb-1">Topic Best</div>
+                        <div id="res-best" class="text-2xl font-extrabold text-purple-400">0</div>
+                    </div>
+                </div>
+                <!-- Leaderboard -->
+                <div id="leaderboard-box"
+                    class="mt-6 text-left bg-slate-900/50 border border-slate-700/60 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span>🥇</span> Top Scores (<span id="lb-topic-name">Topic</span>)
+                        </h3>
+                        <button type="button" onclick="clearLeaderboard()"
+                            class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear</button>
+                    </div>
+
+                    <div class="flex gap-2 mb-3">
+                        <input id="lb-name-input" type="text" maxlength="16" placeholder="Enter your name..."
+                            class="flex-1 px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white placeholder-slate-400 outline-none focus:border-sky-400">
+                        <button type="button" id="lb-save-btn" onclick="saveToLeaderboard()"
+                            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold transition">
+                            Save
+                        </button>
+                    </div>
+
+                    <div id="lb-list" class="space-y-2 text-xs"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="playAgain()"
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-sky-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 shadow-lg transition">
+                        ↻ Play Again
+                    </button>
+                    <button type="button" onclick="goHome()"
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                        All Topics
+                    </button>
+                    <button type="button" onclick="shareScoreWhatsApp()"
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg transition flex items-center justify-center gap-2">
+                        <span>📲 Share on WhatsApp</span>
+                    </button>
+                    <button type="button" onclick="downloadResultsReport()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-amber-300 border border-amber-400/40 hover:bg-amber-400/15 transition inline-flex items-center gap-2">
+                        <span>🖨️</span>
+                        <span>Download / Print Report</span>
+                    </button>
+                    <button type="button" onclick="openBookmarksModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 border border-slate-600 hover:border-amber-400 hover:text-amber-300 transition inline-flex items-center gap-2">
+                        <span>★</span>
+                        <span>Review Bookmarks</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Review Wrong Answers -->
+            <section id="review-section" class="hidden glass rounded-3xl p-5 sm:p-6">
+                <h3 class="text-sm sm:text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <span>📝</span> Quick Review (Questions to Revisit)
+                </h3>
+                <div id="review-list" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+        </main>
+        <!-- CODE LAB SCREEN -->
+<section id="screen-codelab" class="hidden max-w-5xl mx-auto px-4 py-4 animate-pop">
+    <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-700/60">
+        <!-- Top Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="closeCodeLab()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 border border-slate-700 hover:border-sky-400 transition">
+                    ← Back to Home
+                </button>
+                <h2 class="text-base sm:text-lg font-bold text-white">💻 Live Code Lab</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="codelab-lang" onchange="loadCodeLabTemplate()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
+                    <option value="c">C (GCC)</option>
+                    <option value="java">Java</option>
+                    <option value="python">Python 3</option>
+                </select>
+
+                <button type="button" id="btn-run-code" onclick="runCodeLab()"
+                    class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                    ▶ Run Code
+                </button>
+
+                <button type="button" id="btn-ask-ai" onclick="askCodeLabAI()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40 hover:bg-purple-500/30 transition">
+                    ✨ Explain Error (AI)
+                </button>
+            </div>
+        </div>
+
+        <!-- Editor + I/O Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Code Editor -->
+            <div class="flex flex-col gap-2">
+                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Source Code</label>
+                <textarea id="codelab-editor" spellcheck="false"
+                    class="font-mono-code w-full h-72 sm:h-80 p-3.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-sky-400 resize-y"></textarea>
+            </div>
+
+            <!-- Input, Output & AI Explanation -->
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Input (stdin — optional)</label>
+                    <textarea id="codelab-stdin" placeholder="Enter program input here..."
+                        class="font-mono-code w-full h-20 mt-1 p-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-400 resize-none"></textarea>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Output / Errors</label>
+                        <span id="codelab-status" class="text-[11px] text-slate-400">Ready</span>
+                    </div>
+                    <pre id="codelab-output"
+                        class="font-mono-code w-full h-44 mt-1 p-3 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-emerald-300 overflow-auto whitespace-pre-wrap">Click "Run Code" to see output here.</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Tutor Box -->
+        <div id="codelab-ai-box" class="hidden mt-4 p-3.5 rounded-xl bg-purple-950/40 border border-purple-400/30">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-purple-300">✨ AI Tutor Hint</span>
+                <button type="button" onclick="document.getElementById('codelab-ai-box').classList.add('hidden')"
+                    class="text-xs text-slate-400 hover:text-white">✕ Close</button>
+            </div>
+            <div id="codelab-ai-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+    </div>
+</section>
+
+
+        <footer class="mt-8 text-center text-[11px] text-slate-500">
+            CodeQuest • Single-file CS Quiz Game
+        </footer>
+    </div>
+    
+    <!-- Pro Mode Modal -->
+    <div id="pro-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-md rounded-3xl p-6 border border-amber-400/30 shadow-2xl relative">
+            <button type="button" onclick="closeProModal()"
+                class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold leading-none">
+                &times;
+            </button>
+
+            <div class="text-center mb-5">
+                <span
+                    class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-2">
+                    ⚡ CODEQUEST PRO
+                </span>
+                <h2 class="text-2xl font-extrabold text-white">Unlock Placement Pack</h2>
+                <p class="text-xs text-slate-300 mt-1">Level up your prep with full mock tests &amp; cheat sheets.</p>
+            </div>
+
+            <ul class="space-y-2.5 text-sm text-slate-200 mb-6">
+                <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span><strong>Full Placement Mock Tests</strong> across all 8 CS subjects</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span><strong>Downloadable PDF Cheat Sheets</strong> (C, Python, DSA &amp; CN)</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">✓</span>
+                    <span><strong>Ad-free experience</strong> &amp; early access to new question banks</span>
+                </li>
+            </ul>
+
+            <div class="bg-slate-900/70 rounded-2xl p-4 text-center border border-slate-700/60 mb-5">
+                <span class="text-3xl font-extrabold text-white">₹99</span>
+                <span class="text-xs text-slate-400"> / one-time lifetime access</span>
+            </div>
+
+            <button type="button" onclick="unlockProWhatsApp()"
+                class="w-full py-3.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-90 transition shadow-lg">
+                Get Pro Access via WhatsApp
+            </button>
+            <div class="mt-4 pt-4 border-t border-slate-700/60">
+                <p class="text-[11px] text-slate-400 text-center mb-2">Already have an unlock code?</p>
+                <div class="flex gap-2">
+                    <input type="text" id="pro-code-input" placeholder="Enter code (e.g. CQPRO2026)"
+                        class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 uppercase" />
+                    <button type="button" onclick="verifyProCode()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+                        Unlock
+                    </button>
+                </div>
+                <p id="pro-code-msg" class="text-[11px] text-center mt-2 hidden"></p>
+            </div>
+        </div>
+    </div>
+    <script src="questions.js"></script>
+    <script src="pro-questions.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <script>
+
+
+        /* =========================================================
+           2. APP STATE & WEB AUDIO SOUND SYNTHESIS
+           ========================================================= */
+        let selectedTopicId = 'c';
+        let selectedModeId = 'quick';
+        let selectedLength = 5;
+        let soundEnabled = true;
+
+        let activeQuestions = [];
+        let qIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let lives = 3;
+        let timeLeft = 20;
+        let timerInterval = null;
+        let answered = false;
+        let wrongAnswers = [];
+
+        let audioCtx = null;
+
+        function playTone(type)
+        {
+            if (!soundEnabled) return;
+            try
+            {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct')
+                {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'wrong')
+                {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'finish')
+                {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) =>
+                    {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.value = freq;
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        g.gain.setValueAtTime(0.11, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.3);
+                        o.start(now + i * 0.09);
+                        o.stop(now + i * 0.09 + 0.32);
+                    });
+                }
+            } catch (e)
+            {
+                // Audio safely ignored if blocked
+            }
+        }
+
+        function toggleSound()
+        {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
+        }
+
+        /* =========================================================
+           3. LOCAL STORAGE HIGH SCORES
+           ========================================================= */
+        function getBestScore(topicId)
+        {
+            try
+            {
+                const raw = localStorage.getItem('codequest_best_' + topicId);
+                return raw ? parseInt(raw, 10) : 0;
+            } catch
+            {
+                return 0;
+            }
+        }
+
+        function saveBestScore(topicId, val)
+        {
+            try
+            {
+                if (val > getBestScore(topicId))
+                {
+                    localStorage.setItem('codequest_best_' + topicId, String(val));
+                }
+            } catch
+            {
+                // Ignore storage quota issues
+            }
+        }
+
+        /* =========================================================
+           4. RENDER SETUP SCREEN
+           ========================================================= */
+        function renderSetup()
+        {
+            const topicGrid = document.getElementById('topic-grid');
+            topicGrid.innerHTML = TOPICS.map(t =>
+            {
+                const best = getBestScore(t.id);
+                const sel = t.id === selectedTopicId ? 'selected' : '';
+                return `
+                    <button type="button" onclick="selectTopic('${t.id}')"
+                        class="topic-card ${sel} glass rounded-2xl p-4 text-left flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${t.color} flex items-center justify-center text-xl shadow-md">${t.icon}</span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/70">
+                                    Best: ${best}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-white text-base mb-1">${t.name}</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">${t.desc}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const modeGrid = document.getElementById('mode-grid');
+            modeGrid.innerHTML = MODES.map(m =>
+            {
+                const sel = m.id === selectedModeId ? 'selected' : '';
+                return `
+                    <button type="button" onclick="selectMode('${m.id}')"
+                        class="mode-btn ${sel} glass rounded-2xl p-3.5 text-left transition hover:border-purple-400/50">
+                        <div class="text-xl mb-1">${m.icon}</div>
+                        <div class="font-bold text-sm text-white">${m.name}</div>
+                        <div class="text-[11px] text-slate-400 leading-snug mt-0.5">${m.desc}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectTopic(id)
+        {
+            selectedTopicId = id;
+            renderSetup();
+        }
+
+        function selectMode(id)
+        {
+            selectedModeId = id;
+            renderSetup();
+        }
+
+        function selectLength(n)
+        {
+            selectedLength = n;
+            document.getElementById('len-5').classList.toggle('selected', n === 5);
+            document.getElementById('len-8').classList.toggle('selected', n === 8);
+            document.getElementById('len-15').classList.toggle('selected', n === 15);
+        }
+
+        /* =========================================================
+           5. SCREEN SWITCHING & SYNTAX HIGHLIGHTER
+           ========================================================= */
+        function showScreen(id)
+        {
+            ['screen-setup', 'screen-game', 'screen-results'].forEach(s =>
+            {
+                document.getElementById(s).classList.toggle('hidden', s !== id);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome()
+        {
+            clearInterval(timerInterval);
+            renderSetup();
+            showScreen('screen-setup');
+        }
+
+        function escapeHtml(str)
+        {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function highlightCode(code)
+        {
+            let html = escapeHtml(code);
+            // Strings
+            html = html.replace(/(&quot;.*?&quot;|"[^"]*"|'[^']*')/g, '<span class="tok-str">$1</span>');
+            // Numbers
+            html = html.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
+            // Keywords across C, Java, Python, SQL
+            html = html.replace(/\b(int|float|char|void|struct|return|while|for|if|else|new|class|interface|implements|try|catch|finally|public|private|static|final|def|print|in|range|SELECT|FROM|WHERE|GROUP BY|HAVING|COUNT|NULL|len|append|sizeof)\b/g, '<span class="tok-kw">$1</span>');
+            return html;
+        }
+
+        /* =========================================================
+           6. GAMEPLAY LOGIC
+           ========================================================= */
+        function shuffle(arr)
+        {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--)
+            {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startGame()
+        {
+            const modeBadge = document.getElementById('badge-mode');
+            if (modeBadge) modeBadge.classList.remove('hidden');
+
+            window.isProPackRun = false;
+            const pool = shuffle(QUESTION_BANK[selectedTopicId]);
+            activeQuestions = pool.slice(0, Math.min(selectedLength, pool.length));
+            qIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+            bestStreak = 0;
+            lives = 3;
+            wrongAnswers = [];
+
+            const topicObj = TOPICS.find(t => t.id === selectedTopicId);
+            const modeObj = MODES.find(m => m.id === selectedModeId);
+            document.getElementById('badge-topic').textContent = `${topicObj.icon} ${topicObj.name}`;
+            document.getElementById('badge-mode').textContent = `${modeObj.icon} ${modeObj.name}`;
+
+            document.getElementById('lives-display').classList.toggle('hidden', selectedModeId !== 'survival');
+            document.getElementById('lives-display').classList.toggle('flex', selectedModeId === 'survival');
+            document.getElementById('timer-text').classList.toggle('hidden', selectedModeId !== 'time');
+            document.getElementById('timer-bar-wrap').classList.toggle('hidden', selectedModeId !== 'time');
+
+            updateHud();
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function updateHud()
+        {
+            document.getElementById('score-display').textContent = score;
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2)
+            {
+                streakBadge.classList.remove('hidden');
+                streakBadge.textContent = `🔥 x${Math.min(streak, 5)} Streak`;
+            } else
+            {
+                streakBadge.classList.add('hidden');
+            }
+
+            if (selectedModeId === 'survival')
+            {
+                document.getElementById('lives-display').innerHTML =
+                    Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('');
+            }
+        }
+
+        function startTimer()
+        {
+            clearInterval(timerInterval);
+            if (selectedModeId !== 'time') return;
+            timeLeft = 20;
+            updateTimerUI();
+            timerInterval = setInterval(() =>
+            {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0)
+                {
+                    clearInterval(timerInterval);
+                    if (!answered) handleAnswer(-1, true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI()
+        {
+            document.getElementById('timer-text').textContent = `⏱ ${timeLeft}s`;
+            const pct = Math.max(0, (timeLeft / 20) * 100);
+            document.getElementById('timer-bar').style.width = `${pct}%`;
+        }
+
+        function renderQuestion()
+        {
+            answered = false;
+            const q = activeQuestions[qIndex];
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-shake', 'correct-glow');
+
+            document.getElementById('progress-text').textContent = `Q ${qIndex + 1} / ${activeQuestions.length}`;
+            document.getElementById('progress-bar').style.width = `${((qIndex + 1) / activeQuestions.length) * 100}%`;
+            document.getElementById('q-type-badge').textContent = q.type;
+            document.getElementById('q-prompt').textContent = q.prompt;
+
+            const codeWrap = document.getElementById('q-code-wrap');
+            if (q.code)
+            {
+                codeWrap.classList.remove('hidden');
+                document.getElementById('q-lang-label').textContent = q.lang || 'code';
+                document.getElementById('q-code').innerHTML = highlightCode(q.code);
+            } else
+            {
+                codeWrap.classList.add('hidden');
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const grid = document.getElementById('answers-grid');
+            grid.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" id="opt-${idx}" onclick="handleAnswer(${idx}, false)"
+                    class="answer-btn rounded-2xl p-3.5 sm:p-4 text-left bg-slate-800/65 border border-slate-700/80 flex items-center gap-3 text-sm sm:text-base font-medium text-slate-100">
+                    <span class="w-8 h-8 rounded-lg bg-slate-700/80 text-sky-300 font-mono-code font-bold text-xs flex items-center justify-center shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span class="leading-snug">${escapeHtml(opt)}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('feedback-box').classList.add('hidden');
+            startTimer();
+
+            const topicBadge = document.getElementById('badge-topic');
+            if (topicBadge && activeQuestions[qIndex]?.subject)
+            {
+                topicBadge.textContent = activeQuestions[qIndex].subject;
+            }
+        }
+
+        function handleAnswer(idx, isTimeout)
+        {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[qIndex];
+            const isCorrect = !isTimeout && idx === q.answer;
+            const card = document.getElementById('question-card');
+            const fbBox = document.getElementById('feedback-box');
+
+            // Track subject-wise score for Placement Pack
+            if (window.isProPackRun)
+            {
+                const subj = q.subject || 'General';
+                if (!window.proSubjectStats) window.proSubjectStats = {};
+                if (!window.proSubjectStats[subj])
+                {
+                    window.proSubjectStats[subj] = { correct: 0, total: 0 };
+                }
+                window.proSubjectStats[subj].total += 1;
+                if (isCorrect)
+                {
+                    window.proSubjectStats[subj].correct += 1;
+                }
+            }
+
+            // Disable all option buttons & highlight right/wrong
+            q.options.forEach((_, i) =>
+            {
+                const btn = document.getElementById(`opt-${i}`);
+                btn.disabled = true;
+                if (i === q.answer)
+                {
+                    btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-emerald-500/20 border-2 border-emerald-400 flex items-center gap-3 text-sm sm:text-base font-semibold text-emerald-200';
+                } else if (i === idx && !isCorrect)
+                {
+                    btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-rose-500/20 border-2 border-rose-400 flex items-center gap-3 text-sm sm:text-base font-semibold text-rose-200';
+                } else
+                {
+                    btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-slate-800/30 border border-slate-700/40 flex items-center gap-3 text-sm sm:text-base text-slate-500 opacity-60';
+                }
+            });
+
+            if (isCorrect)
+            {
+                streak++;
+                bestStreak = Math.max(bestStreak, streak);
+                correctCount++;
+                const multiplier = Math.min(streak, 5);
+                const speedBonus = selectedModeId === 'time' ? timeLeft * 5 : 0;
+                const earned = 100 * multiplier + speedBonus;
+                score += earned;
+
+                playTone('correct');
+                launchConfetti();
+                card.classList.add('correct-glow');
+
+                fbBox.className = 'glass rounded-2xl p-4 sm:p-5 border border-emerald-400/40 bg-emerald-500/10 animate-pop';
+                document.getElementById('fb-icon').textContent = '🎉';
+                document.getElementById('fb-title').textContent = `Correct! +${earned} pts${speedBonus ? ` (incl. +${speedBonus} speed bonus)` : ''}`;
+                document.getElementById('fb-title').className = 'font-bold text-base text-emerald-300';
+            } else
+            {
+                streak = 0;
+                if (selectedModeId === 'survival') lives--;
+                wrongAnswers.push({
+                    prompt: q.prompt,
+                    correctOpt: q.options[q.answer],
+                    exp: q.exp,
+                    code: q.code
+                });
+
+                playTone('wrong');
+                card.classList.add('animate-shake');
+
+                fbBox.className = 'glass rounded-2xl p-4 sm:p-5 border border-rose-400/40 bg-rose-500/10 animate-pop';
+                document.getElementById('fb-icon').textContent = isTimeout ? '⏰' : '❌';
+                document.getElementById('fb-title').textContent = isTimeout ? 'Time’s up!' : 'Not quite right';
+                document.getElementById('fb-title').className = 'font-bold text-base text-rose-300';
+            }
+
+            document.getElementById('fb-explanation').textContent = q.exp;
+            const nextBtn = document.getElementById('next-btn');
+            const isLast = (qIndex === activeQuestions.length - 1) || (selectedModeId === 'survival' && lives <= 0);
+            nextBtn.textContent = isLast ? 'See Results 🏆' : 'Next Question →';
+            fbBox.classList.remove('hidden');
+            updateHud();
+        }
+
+        function nextQuestion()
+        {
+            if ((selectedModeId === 'survival' && lives <= 0) || qIndex >= activeQuestions.length - 1)
+            {
+                showResults();
+            } else
+            {
+                qIndex++;
+                saveProProgress();
+                renderQuestion();
+            }
+        }
+
+        /* =========================================================
+           7. RESULTS SCREEN
+           ========================================================= */
+        function showResults()
+        {
+            clearInterval(timerInterval);
+            stopProTimer();
+            if (window.isProPackRun) clearProProgress();
+            const currentTopicId = window.isProPackRun ? 'placement_pack' : selectedTopicId;
+            const currentTopicName = window.isProPackRun ? 'Placement Pack' : (TOPICS.find(t => t.id === selectedTopicId)?.name || selectedTopicId);
+            playTone('finish');
+
+            const attempted = qIndex + 1;
+            const accuracy = Math.round((correctCount / activeQuestions.length) * 100);
+            saveBestScore(currentTopicId, score);
+
+            let rank = 'Syntax Rookie';
+            let trophy = '🌱';
+            if (accuracy >= 90) { rank = 'Code Master'; trophy = '🏆'; }
+            else if (accuracy >= 70) { rank = 'Bug Hunter'; trophy = '🔥'; }
+            else if (accuracy >= 45) { rank = 'Logic Builder'; trophy = '⚡'; }
+
+            document.getElementById('res-trophy').textContent = trophy;
+            document.getElementById('res-rank').textContent = rank;
+            document.getElementById('res-headline').textContent =
+                (selectedModeId === 'survival' && lives <= 0) ? 'Out of Lives!' : 'Quest Complete!';
+            document.getElementById('res-subtitle').textContent =
+                `You answered ${correctCount} out of ${activeQuestions.length} correctly in ${currentTopicName}.`;
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('res-streak').textContent = bestStreak;
+            document.getElementById('res-best').textContent = getBestScore(currentTopicId);
+
+            const reviewSec = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            if (wrongAnswers.length > 0)
+            {
+                reviewSec.classList.remove('hidden');
+                reviewList.innerHTML = wrongAnswers.map(item => `
+                    <div class="rounded-2xl p-4 bg-slate-800/60 border border-slate-700/60">
+                        <p class="text-sm font-semibold text-white mb-1">${escapeHtml(item.prompt)}</p>
+                        ${item.code ? `<pre class="text-xs bg-slate-950/70 text-slate-200 p-2.5 rounded-lg overflow-x-auto my-2">${escapeHtml(item.code)}</pre>` : ''}
+                        <p class="text-xs text-emerald-300 font-semibold mb-1">✓ Answer: ${escapeHtml(item.correctOpt)}</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.exp)}</p>
+                    </div>
+                `).join('');
+            } else
+            {
+                reviewSec.classList.add('hidden');
+            }
+
+            // Subject-wise breakdown card (Placement Pack only)
+            let subjBox = document.getElementById('pro-subject-breakdown');
+            if (window.isProPackRun && window.proSubjectStats && Object.keys(window.proSubjectStats).length > 0)
+            {
+                if (!subjBox)
+                {
+                    subjBox = document.createElement('div');
+                    subjBox.id = 'pro-subject-breakdown';
+                    subjBox.className = 'glass rounded-2xl p-4 sm:p-5 border border-slate-700/60 mt-4 mb-4 text-left';
+                    if (reviewSec && reviewSec.parentNode)
+                    {
+                        reviewSec.parentNode.insertBefore(subjBox, reviewSec);
+                    }
+                }
+                subjBox.classList.remove('hidden');
+                const rows = Object.entries(window.proSubjectStats).map(([subj, data]) =>
+                {
+                    const pct = Math.round((data.correct / data.total) * 100);
+                    const color = pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-rose-400';
+                    const barColor = pct >= 70 ? 'bg-emerald-400' : pct >= 40 ? 'bg-amber-400' : 'bg-rose-400';
+                    return `
+                        <div class="mb-2.5 last:mb-0">
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-200">${escapeHtml(subj)}</span>
+                                <span class="${color}">${data.correct}/${data.total} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                subjBox.innerHTML = `
+                    <h3 class="text-sm font-bold text-white mb-3">📊 Subject-wise Breakdown</h3>
+                    ${rows}
+                `;
+            } else if (subjBox)
+            {
+                subjBox.classList.add('hidden');
+            }
+
+            showScreen('screen-results');
+            lastRunStats = { topicId: currentTopicId, score, accuracy, streak: bestStreak, saved: false };
+            const lbBtn = document.getElementById('lb-save-btn');
+            if (lbBtn) { lbBtn.disabled = false; lbBtn.textContent = 'Save'; }
+            renderLeaderboard(currentTopicId);
+
+            if (accuracy >= 70) launchConfetti();
+        }
+        /* =========================================================
+           8. KEYBOARD SHORTCUTS (1-4 / A-D / Enter)
+           ========================================================= */
+        document.addEventListener('keydown', (e) =>
+        {
+            const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            if (!gameVisible) return;
+
+            const key = e.key.toLowerCase();
+            if (!answered)
+            {
+                const map = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
+                if (map[key] !== undefined) handleAnswer(map[key], false);
+            } else if (key === 'enter' || key === ' ')
+            {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        /* =========================================================
+           9. LIGHTWEIGHT CONFETTI EFFECT
+           ========================================================= */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas()
+        {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti()
+        {
+            const colors = ['#38bdf8', '#a855f7', '#10b981', '#fbbf24', '#f472b6'];
+            for (let i = 0; i < 42; i++)
+            {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+                    y: canvas.height * 0.35,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: -(Math.random() * 8 + 4),
+                    size: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1
+                });
+            }
+            if (!animId) animateConfetti();
+        }
+
+        function animateConfetti()
+        {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p =>
+            {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25;
+                p.life -= 0.018;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            particles = particles.filter(p => p.life > 0);
+            ctx.globalAlpha = 1;
+            if (particles.length > 0)
+            {
+                animId = requestAnimationFrame(animateConfetti);
+            } else
+            {
+                animId = null;
+            }
+        }
+
+        // Initialize on load
+        renderSetup();
+        let lastRunStats = { topicId: '', score: 0, accuracy: 0, streak: 0, saved: false };
+
+        function getLeaderboard(topicId)
+        {
+            try
+            {
+                return JSON.parse(localStorage.getItem('cq_lb_' + topicId)) || [];
+            } catch
+            {
+                return [];
+            }
+        }
+
+        /* =========================================================
+    10. SUPABASE GLOBAL LEADERBOARD
+    ========================================================= */
+        const SUPABASE_URL = 'https://szqtzarwlopltmuleajz.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_uV1hhqqioVGiWfUbNVQevw_RkFlZmML'; // <-- paste your sb_publishable_... key
+        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function renderLeaderboard(topicId)
+        {
+            const list = document.getElementById('lb-list');
+            const topicObj = TOPICS.find(t => t.id === topicId);
+            const nameEl = document.getElementById('lb-topic-name');
+            if (nameEl)
+            {
+                nameEl.textContent = topicId === 'placement_pack'
+                    ? 'Placement Pack'
+                    : (topicObj ? topicObj.name : topicId);
+            }
+            if (!list) return;
+
+            list.innerHTML = '<p class="text-slate-400 text-center py-2">Loading global scores...</p>';
+
+            const { data, error } = await sbClient
+                .from('leaderboard')
+                .select('name, score, accuracy')
+                .eq('topic', topicId)
+                .order('score', { ascending: false })
+                .order('accuracy', { ascending: false })
+                .limit(5);
+
+            if (error)
+            {
+                console.error('Supabase fetch error:', error);
+                list.innerHTML = '<p class="text-rose-400 text-center py-2">Could not load scores.</p>';
+                return;
+            }
+
+            if (!data || data.length === 0)
+            {
+                list.innerHTML = '<p class="text-slate-400 text-center py-2">No scores saved yet. Be the first!</p>';
+                return;
+            }
+
+            list.innerHTML = data.map((r, i) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/70 border border-slate-700/50">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-amber-300 w-5">#${i + 1}</span>
+                <span class="text-white font-semibold">${escapeHtml(r.name)}</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-300">
+                <span class="font-bold text-sky-300">${r.score} pts</span>
+                <span>${r.accuracy}%</span>
+            </div>
+        </div>
+    `).join('');
+        }
+
+        async function saveToLeaderboard()
+        {
+            if (lastRunStats.saved || !lastRunStats.topicId) return;
+            const input = document.getElementById('lb-name-input');
+            const playerName = (input && input.value.trim()) || 'Player';
+            const btn = document.getElementById('lb-save-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+            const { error } = await sbClient
+                .from('leaderboard')
+                .insert([{
+                    topic: lastRunStats.topicId,
+                    name: playerName,
+                    score: lastRunStats.score,
+                    accuracy: lastRunStats.accuracy,
+                    streak: lastRunStats.streak
+                }]);
+
+            if (error)
+            {
+                console.error('Supabase insert error:', error);
+                if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
+                alert('Failed to save score. Check console (F12).');
+                return;
+            }
+
+            lastRunStats.saved = true;
+            if (btn) { btn.disabled = true; btn.textContent = 'Saved ✓'; }
+            renderLeaderboard(lastRunStats.topicId);
+        }
+
+        function clearLeaderboard()
+        {
+            alert('Global leaderboard cannot be cleared from the browser.');
+        }
+
+        /* =========================================================
+           11. PRO MODE MODAL
+           ========================================================= */
+        function openProModal()
+        {
+            document.getElementById('pro-modal').classList.remove('hidden');
+        }
+
+        function closeProModal()
+        {
+            document.getElementById('pro-modal').classList.add('hidden');
+        }
+
+        function unlockProWhatsApp()
+        {
+            const phone = '918763419958'; // <-- replace with your WhatsApp number (with 91 country code, no +)
+            const msg = 'Hi! I want to unlock *CodeQuest Pro* (₹99 one-time Placement Pack).';
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+        /* =========================================================
+           12. PRO STATUS & PLACEMENT PACK
+           ========================================================= */
+        function isProUser()
+        {
+            return localStorage.getItem('cq_is_pro') === 'true';
+        }
+
+        function updateProUI()
+        {
+            const unlocked = isProUser();
+            const proBtn = document.querySelector('button[onclick="openProModal()"]');
+            if (proBtn)
+            {
+                proBtn.innerHTML = unlocked ? '<span>⚡ Pro Active</span>' : '<span>⚡ Pro</span>';
+            }
+
+            const badge = document.getElementById('pro-hub-badge');
+            if (badge)
+            {
+                if (unlocked)
+                {
+                    badge.textContent = '✓ Unlocked';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                } else
+                {
+                    badge.textContent = '🔒 Locked';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+                }
+            }
+        }
+
+        function checkProDownload()
+        {
+            if (!isProUser())
+            {
+                openProModal();
+                return false; // blocks opening the PDF
+            }
+            return true; // allows opening the PDF
+        }
+        window.proQuestionCount = 40;
+
+        function setProCount(count)
+        {
+            window.proQuestionCount = count;
+            [10, 20, 40].forEach(n =>
+            {
+                const btn = document.getElementById(`pro-cnt-${n}`);
+                if (!btn) return;
+                if (n === count)
+                {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400';
+                } else
+                {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400';
+                }
+            });
+        }
+
+        const PRO_SAVE_KEY = 'codequest_pro_saved_run';
+
+        function saveProProgress()
+        {
+            if (!window.isProPackRun || !activeQuestions || activeQuestions.length === 0) return;
+            const state = {
+                activeQuestions,
+                qIndex,
+                score,
+                correctCount,
+                streak,
+                bestStreak,
+                wrongAnswers,
+                proSubjectStats: window.proSubjectStats || {},
+                proQuestionCount: window.proQuestionCount || activeQuestions.length
+            };
+            localStorage.setItem(PRO_SAVE_KEY, JSON.stringify(state));
+        }
+
+        function clearProProgress()
+        {
+            localStorage.removeItem(PRO_SAVE_KEY);
+            const banner = document.getElementById('pro-resume-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function resumeProPack()
+        {
+            const raw = localStorage.getItem(PRO_SAVE_KEY);
+            if (!raw) return;
+            try
+            {
+                const state = JSON.parse(raw);
+                activeQuestions = state.activeQuestions || [];
+                qIndex = state.qIndex || 0;
+                score = state.score || 0;
+                correctCount = state.correctCount || 0;
+                streak = state.streak || 0;
+                bestStreak = state.bestStreak || 0;
+                wrongAnswers = state.wrongAnswers || [];
+                window.proSubjectStats = state.proSubjectStats || {};
+                window.proQuestionCount = state.proQuestionCount || activeQuestions.length;
+                window.isProPackRun = true;
+                startProTimer(typeof state.proTimeLeft === 'number' ? state.proTimeLeft : (activeQuestions.length * 60));
+
+                const banner = document.getElementById('pro-resume-banner');
+                if (banner) banner.classList.add('hidden');
+
+                document.getElementById('screen-setup').classList.add('hidden');
+                document.getElementById('screen-results').classList.add('hidden');
+                document.getElementById('screen-game').classList.remove('hidden');
+
+                if (typeof loadQuestion === 'function')
+                {
+                    loadQuestion();
+                } else if (typeof renderQuestion === 'function')
+                {
+                    renderQuestion();
+                }
+            } catch (e)
+            {
+                console.error('Could not resume saved run:', e);
+                clearProProgress();
+            }
+        }
+
+        function checkProResumeBanner()
+        {
+            const raw = localStorage.getItem(PRO_SAVE_KEY);
+            const hub = document.getElementById('pro-hub-section');
+            if (!raw || !hub) return;
+
+            let banner = document.getElementById('pro-resume-banner');
+            if (!banner)
+            {
+                banner = document.createElement('div');
+                banner.id = 'pro-resume-banner';
+                banner.className = 'glass rounded-2xl p-3.5 mb-4 border border-amber-400/50 bg-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-2';
+                hub.parentNode.insertBefore(banner, hub);
+            }
+
+            try
+            {
+                const state = JSON.parse(raw);
+                const total = state.activeQuestions?.length || 40;
+                const current = (state.qIndex || 0) + 1;
+                banner.classList.remove('hidden');
+                banner.innerHTML = `
+            <span class="text-xs sm:text-sm text-amber-200 font-semibold">
+                ⏸️ Unfinished Placement Pack: Q${current}/${total} (${state.score || 0} pts)
+            </span>
+            <div class="flex gap-2">
+                <button type="button" onclick="resumeProPack()"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:opacity-90 transition">
+                    Resume
+                </button>
+                <button type="button" onclick="clearProProgress()"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+                    Discard
+                </button>
+            </div>
+        `;
+            } catch (e)
+            {
+                clearProProgress();
+            }
+        }
+
+        let proTimerInterval = null;
+        window.proTimeLeft = 0;
+
+        function formatProTime(seconds)
+        {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function stopProTimer()
+        {
+            if (proTimerInterval)
+            {
+                clearInterval(proTimerInterval);
+                proTimerInterval = null;
+            }
+            const timerEl = document.getElementById('pro-test-timer');
+            if (timerEl) timerEl.classList.add('hidden');
+        }
+
+        function startProTimer(totalSeconds)
+        {
+            stopProTimer();
+            window.proTimeLeft = totalSeconds;
+            const timerEl = document.getElementById('pro-test-timer');
+            const displayEl = document.getElementById('pro-timer-display');
+            if (timerEl) timerEl.classList.remove('hidden');
+
+            const updateUI = () =>
+            {
+                if (displayEl) displayEl.textContent = formatProTime(Math.max(0, window.proTimeLeft));
+                if (timerEl)
+                {
+                    if (window.proTimeLeft <= 60)
+                    {
+                        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold mb-3 animate-pulse';
+                    } else
+                    {
+                        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3';
+                    }
+                }
+            };
+
+            updateUI();
+            proTimerInterval = setInterval(() =>
+            {
+                window.proTimeLeft--;
+                updateUI();
+                if (window.proTimeLeft % 5 === 0) saveProProgress();
+                if (window.proTimeLeft <= 0)
+                {
+                    stopProTimer();
+                    alert("⏰ Time's up! Submitting your Placement Pack.");
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function verifyProCode()
+        {
+            const input = document.getElementById('pro-code-input') || document.querySelector('#pro-modal input[type="text"], input[placeholder*="code" i], input[value*="CQPRO" i]');
+            const code = input ? input.value.trim().toUpperCase() : '';
+
+            if (code === 'CQPRO2026')
+            {
+                localStorage.setItem('codequest_pro_unlocked', 'true');
+                if (typeof updateProUI === 'function') updateProUI();
+                if (typeof closeProModal === 'function') closeProModal();
+                alert('Placement Pack unlocked!');
+            } else
+            {
+                alert('Invalid unlock code. Please check and try again.');
+            }
+        }
+        function startProPack()
+        {
+            if (localStorage.getItem('codequest_pro_unlocked') !== 'true')
+            {
+                if (typeof openProModal === 'function')
+                {
+                    openProModal();
+                } else
+                {
+                    alert('Please unlock the Placement Pack first!');
+                }
+                return;
+            }
+
+            const subjectNames = {
+                c: 'C Programming',
+                cpp: 'C++',
+                java: 'Java',
+                python: 'Python',
+                dsa: 'DSA',
+                dbms: 'DBMS',
+                os: 'Operating Systems',
+                cn: 'Computer Networks',
+                sql: 'SQL',
+                web: 'Web Tech'
+            };
+
+            const selectedSubject = (document.getElementById('pro-subject-filter')?.value || 'all').toLowerCase();
+
+            const allProQuestionsWithSubject = Object.entries(PRO_QUESTIONS)
+                .filter(([key]) => selectedSubject === 'all' || key.toLowerCase() === selectedSubject)
+                .flatMap(([key, list]) =>
+                    list.map(item => ({
+                        ...item,
+                        subject: subjectNames[key.toLowerCase()] || key.toUpperCase()
+                    }))
+                );
+
+            if (allProQuestionsWithSubject.length === 0)
+            {
+                alert('No questions found for this subject yet. Try "All Subjects (Mixed)".');
+                return;
+            }
+            const shuffled = [...allProQuestionsWithSubject].sort(() => Math.random() - 0.5);
+            const limit = window.proQuestionCount || 40;
+            const pool = shuffled.slice(0, limit);
+
+            activeQuestions = pool.map(item => ({
+                ...item,
+                question: item.q,
+                prompt: item.q,
+                exp: item.explanation,
+                subject: item.subject
+            }));
+
+            qIndex = 0;
+            score = 0;
+            correctCount = 0;
+            streak = 0;
+            bestStreak = 0;
+            window.proSubjectStats = {};
+            reviewItems = [];
+            lastRunStats = { topicId: 'placement_pack', score: 0, accuracy: 0, streak: 0, saved: false };
+            window.isProPackRun = true;
+            startProTimer(limit * 60);
+            saveProProgress();
+
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            if (typeof loadQuestion === 'function')
+            {
+                loadQuestion();
+            } else if (typeof renderQuestion === 'function')
+            {
+                renderQuestion();
+            }
+
+            modeBadge = document.getElementById('badge-mode');
+            if (modeBadge) modeBadge.classList.add('hidden');
+        }
+
+        // Run on page load to reflect saved Pro status
+        updateProUI();
+        checkProResumeBanner();
+        function shareScoreWhatsApp()
+        {
+            if (!lastRunStats.topicId) return;
+            const topicObj = TOPICS.find(t => t.id === lastRunStats.topicId);
+            const topicName = topicObj ? topicObj.name : lastRunStats.topicId.toUpperCase();
+            const message =
+                `🚀 I just scored ${lastRunStats.score} pts (${lastRunStats.accuracy}% accuracy, 🔥 ${lastRunStats.streak} streak) in *${topicName}* on CodeQuest!\n\n` +
+                `Think you can beat my score? Play here: ${window.location.href}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        const BOOKMARK_KEY = 'codequest_bookmarked_questions';
+
+        function getBookmarks()
+        {
+            try
+            {
+                return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]');
+            } catch
+            {
+                return [];
+            }
+        }
+
+        function saveBookmarks(list)
+        {
+            localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
+        }
+
+        function isCurrentQuestionBookmarked()
+        {
+            const q = (activeQuestions && activeQuestions[qIndex]) ? activeQuestions[qIndex] : null;
+            if (!q) return false;
+            return getBookmarks().some(item => item.question === q.question);
+        }
+
+        function updateBookmarkBtnUI()
+        {
+            const btn = document.getElementById('btn-bookmark-q');
+            const icon = document.getElementById('bookmark-icon');
+            const label = document.getElementById('bookmark-label');
+            if (!btn || !icon || !label) return;
+
+            if (isCurrentQuestionBookmarked())
+            {
+                icon.textContent = '★';
+                label.textContent = 'Bookmarked';
+                btn.className = 'ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-bold mb-3 transition';
+            } else
+            {
+                icon.textContent = '☆';
+                label.textContent = 'Bookmark';
+                btn.className = 'ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold mb-3 hover:border-amber-400 hover:text-amber-300 transition';
+            }
+        }
+
+        function toggleBookmarkCurrent()
+        {
+            const q = (activeQuestions && activeQuestions[qIndex]) ? activeQuestions[qIndex] : null;
+            if (!q) return;
+
+            let list = getBookmarks();
+            const existsIdx = list.findIndex(item => item.question === q.question);
+            if (existsIdx >= 0)
+            {
+                list.splice(existsIdx, 1);
+            } else
+            {
+                list.push({
+                    question: q.question,
+                    subject: q.subject || 'General',
+                    options: q.options || [],
+                    answer: q.answer,
+                    explanation: q.explanation || ''
+                });
+            }
+            saveBookmarks(list);
+            updateBookmarkBtnUI();
+        }
+
+        function openBookmarksModal()
+        {
+            const list = getBookmarks();
+            let modal = document.getElementById('cq-bookmarks-modal');
+            if (modal) modal.remove();
+
+            modal = document.createElement('div');
+            modal.id = 'cq-bookmarks-modal';
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4';
+
+            const itemsHtml = list.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-8">No bookmarked questions yet. Click ☆ Bookmark during any quiz to save tricky questions here.</p>`
+                : list.map((item, idx) => `
+            <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 mb-3">
+                <div class="flex justify-between items-start gap-2 mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-amber-400">${item.subject || 'General'}</span>
+                    <button type="button" onclick="removeBookmarkByIndex(${idx})" class="text-xs text-rose-400 hover:underline">Remove</button>
+                </div>
+                <div class="text-sm font-semibold text-slate-100 mb-1.5">${item.question}</div>
+                <div class="text-xs text-emerald-400 font-semibold">Answer: ${typeof item.answer === 'number' && item.options[item.answer] !== undefined ? item.options[item.answer] : item.answer}</div>
+                ${item.explanation ? `<div class="text-xs text-slate-400 mt-1">${item.explanation}</div>` : ''}
+            </div>
+        `).join('');
+
+            modal.innerHTML = `
+        <div class="w-full max-w-xl max-h-[85vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700">
+                <h3 class="text-base font-bold text-white">★ Bookmarked Questions (${list.length})</h3>
+                <button type="button" onclick="document.getElementById('cq-bookmarks-modal').remove()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">${itemsHtml}</div>
+        </div>
+    `;
+            document.body.appendChild(modal);
+        }
+
+        function removeBookmarkByIndex(idx)
+        {
+            const list = getBookmarks();
+            list.splice(idx, 1);
+            saveBookmarks(list);
+            openBookmarksModal();
+            updateBookmarkBtnUI();
+        }
+        function downloadResultsReport()
+        {
+            const studentName = (prompt('Enter Student Name (optional):', '') || '').trim();
+            const rollNo = (prompt('Enter Roll No. / ID (optional):', '') || '').trim();
+            const studentLine = (studentName || rollNo)
+                ? `<div class="sub" style="margin-top:4px;font-weight:700;color:#0f172a;">${studentName || 'Student'}${rollNo ? ' • Roll: ' + rollNo : ''}</div>`
+                : '';
+
+            const isPro = Boolean(window.isProPackRun);
+            const totalQ = (activeQuestions && activeQuestions.length) ? activeQuestions.length : 0;
+            const topicLabel = isPro
+                ? 'Placement Pack Mock Test'
+                : ((typeof TOPICS !== 'undefined' && lastRunStats?.topicId)
+                    ? (TOPICS.find(t => t.id === lastRunStats.topicId)?.name || lastRunStats.topicId.toUpperCase())
+                    : 'CodeQuest Quiz');
+
+            const finalScore = (typeof lastRunStats?.score === 'number') ? lastRunStats.score : (score || 0);
+            const finalAccuracy = (typeof lastRunStats?.accuracy === 'number')
+                ? lastRunStats.accuracy
+                : (totalQ > 0 ? Math.round(((correctCount || 0) / totalQ) * 100) : 0);
+            const finalStreak = (typeof lastRunStats?.streak === 'number') ? lastRunStats.streak : (bestStreak || 0);
+            const dateStr = new Date().toLocaleString('en-IN', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const statsEntries = Object.entries(window.proSubjectStats || {});
+            let subjectRowsHtml = '';
+            if (statsEntries.length > 0)
+            {
+                subjectRowsHtml = `
+            <h2 style="font-size:15px;margin:22px 0 10px;color:#0f172a;">Subject-wise Breakdown</h2>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="background:#f1f5f9;text-align:left;">
+                        <th style="padding:8px 10px;border:1px solid #cbd5e1;">Subject</th>
+                        <th style="padding:8px 10px;border:1px solid #cbd5e1;">Score</th>
+                        <th style="padding:8px 10px;border:1px solid #cbd5e1;">Accuracy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${statsEntries.map(([subject, s]) =>
+                {
+                    const c = s.correct || 0;
+                    const t = s.total || 0;
+                    const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+                    const color = pct >= 70 ? '#15803d' : pct >= 40 ? '#b45309' : '#be123c';
+                    return `
+                            <tr>
+                                <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:600;">${subject}</td>
+                                <td style="padding:8px 10px;border:1px solid #e2e8f0;">${c} / ${t}</td>
+                                <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:700;color:${color};">${pct}%</td>
+                            </tr>
+                        `;
+                }).join('')}
+                </tbody>
+            </table>
+        `;
+            }
+
+            const reportHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>CodeQuest Report — ${topicLabel}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 32px; color: #1e293b; background: #ffffff; }
+                .card { max-width: 680px; margin: 0 auto; border: 2px solid #e2e8f0; border-radius: 14px; padding: 28px; }
+                .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; padding-bottom: 14px; margin-bottom: 20px; }
+                .brand { font-size: 22px; font-weight: 800; color: #0f172a; }
+                .sub { font-size: 12px; color: #64748b; }
+                .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+                .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; }
+                .stat-val { font-size: 24px; font-weight: 800; color: #0f172a; }
+                .stat-lbl { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+                .footer { margin-top: 24px; font-size: 11px; color: #94a3b8; text-align: center; }
+                @media print { body { margin: 0; } .card { border: none; } }
+                
+            </style>
+        </head>
+        <body>
+            <div class="card">
+                <div class="header">
+                    <div>
+                        <div class="brand">CodeQuest Performance Report</div>
+                        <div class="sub">${topicLabel} • ${dateStr}</div>
+                        ${studentLine}
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="stat">
+                        <div class="stat-val">${finalScore}</div>
+                        <div class="stat-lbl">Total Points</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">${finalAccuracy}%</div>
+                        <div class="stat-lbl">Accuracy</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val">${finalStreak}</div>
+                        <div class="stat-lbl">Best Streak</div>
+                    </div>
+                </div>
+                ${subjectRowsHtml}
+                <div class="footer">Generated by CodeQuest</div>
+            </div>
+        </body>
+        </html>
+    `;
+
+            // Use a hidden iframe so pop-up blockers never stop printing
+            let printFrame = document.getElementById('cq-print-frame');
+            if (printFrame) printFrame.remove();
+            printFrame = document.createElement('iframe');
+            printFrame.id = 'cq-print-frame';
+            printFrame.style.position = 'fixed';
+            printFrame.style.right = '0';
+            printFrame.style.bottom = '0';
+            printFrame.style.width = '0';
+            printFrame.style.height = '0';
+            printFrame.style.border = '0';
+            document.body.appendChild(printFrame);
+
+            const doc = printFrame.contentWindow.document;
+            doc.open();
+            doc.write(reportHtml);
+            doc.close();
+
+            setTimeout(() =>
+            {
+                printFrame.contentWindow.focus();
+                printFrame.contentWindow.print();
+            }, 250);
+        }
+
+        const THEME_KEY = 'codequest_theme';
+
+        function applyTheme(mode)
+        {
+            const btn = document.getElementById('theme-toggle-btn');
+            if (mode === 'light')
+            {
+                document.documentElement.classList.add('light-mode');
+                if (btn) btn.textContent = '🌙 Dark';
+            } else
+            {
+                document.documentElement.classList.remove('light-mode');
+                if (btn) btn.textContent = '☀️ Light';
+            }
+        }
+
+        function toggleTheme()
+        {
+            const isLight = document.documentElement.classList.contains('light-mode');
+            const next = isLight ? 'dark' : 'light';
+            localStorage.setItem(THEME_KEY, next);
+            applyTheme(next);
+        }
+
+        // Apply saved theme immediately on load
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+        const CODELAB_TEMPLATES = {
+    c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
+    java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CodeQuest Java Lab!");\n    }\n}`,
+    python: `print("Hello from CodeQuest Python Lab!")`
+};
+
+let lastOutputText = '';
+let aiCooldownActive = false;
+
+function openCodeLab() {
+    ['screen-setup', 'screen-game', 'screen-results'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+    });
+    document.getElementById('screen-codelab').classList.remove('hidden');
+    const editor = document.getElementById('codelab-editor');
+    if (editor && !editor.value.trim()) loadCodeLabTemplate();
+}
+
+function closeCodeLab() {
+    document.getElementById('screen-codelab').classList.add('hidden');
+    document.getElementById('screen-setup').classList.remove('hidden');
+}
+
+function loadCodeLabTemplate() {
+    const lang = document.getElementById('codelab-lang').value;
+    document.getElementById('codelab-editor').value = CODELAB_TEMPLATES[lang] || '';
+}
+
+async function runCodeLab() {
+    const lang = document.getElementById('codelab-lang').value;
+    const code = document.getElementById('codelab-editor').value;
+    const stdin = document.getElementById('codelab-stdin').value;
+    const outEl = document.getElementById('codelab-output');
+    const statusEl = document.getElementById('codelab-status');
+    const btn = document.getElementById('btn-run-code');
+
+    btn.disabled = true;
+    statusEl.textContent = 'Running...';
+    outEl.classList.remove('text-rose-300');
+    outEl.classList.add('text-emerald-300');
+    outEl.textContent = 'Compiling and executing...';
+
+    try {
+        const res = await fetch('/.netlify/functions/run-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language: lang, code, stdin })
+        });
+        if (!res.ok) throw new Error('Backend function not connected yet (Step 3).');
+        const data = await res.json();
+        lastOutputText = data.output || data.error || '(No output)';
+        if (data.error) {
+            outEl.classList.remove('text-emerald-300');
+            outEl.classList.add('text-rose-300');
+        }
+        outEl.textContent = lastOutputText;
+        statusEl.textContent = data.error ? 'Error' : 'Done';
+    } catch (err) {
+        outEl.classList.remove('text-emerald-300');
+        outEl.classList.add('text-amber-300');
+        outEl.textContent = err.message;
+        statusEl.textContent = 'Not wired yet';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function askCodeLabAI() {
+    if (aiCooldownActive) return;
+    const lang = document.getElementById('codelab-lang').value;
+    const code = document.getElementById('codelab-editor').value;
+    const box = document.getElementById('codelab-ai-box');
+    const textEl = document.getElementById('codelab-ai-text');
+    const btn = document.getElementById('btn-ask-ai');
+
+    box.classList.remove('hidden');
+    textEl.textContent = 'Thinking...';
+    aiCooldownActive = true;
+    btn.disabled = true;
+
+    try {
+        const res = await fetch('/.netlify/functions/ask-ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language: lang, code, output: lastOutputText })
+        });
+        if (!res.ok) throw new Error('AI function not connected yet (Step 3).');
+        const data = await res.json();
+        textEl.textContent = data.hint || 'No hint returned.';
+    } catch (err) {
+        textEl.textContent = err.message;
+    } finally {
+        setTimeout(() => {
+            aiCooldownActive = false;
+            btn.disabled = false;
+        }, 15000); // 15s cooldown to protect your free Gemini quota
+    }
+}
+    </script>
+</body>
+
+</html>
