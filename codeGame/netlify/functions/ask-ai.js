@@ -25,7 +25,7 @@ ${output || '(No output yet)'}
 
 Briefly explain what went wrong (or what the code does if there is no error) and give one clear hint to improve or fix it. Keep it short, beginner-friendly, and avoid rewriting the entire solution unless necessary.`;
 
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${apiKey}`
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${apiKey}`;
 
         const response = await fetch(url, {
             method: 'POST',
