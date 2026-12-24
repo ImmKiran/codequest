@@ -2178,7 +2178,20 @@
             }
         }
 
-        async function askCodeLabAI() {
+       function formatAIText(text) {
+            const safe = (text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            return safe
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-900/70 text-sky-300 font-mono text-xs">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function askCodeLabAI()
+        {
             if (aiCooldownActive) return;
             const lang = document.getElementById('codelab-lang').value;
             const code = document.getElementById('codelab-editor').value;
@@ -2191,7 +2204,8 @@
             aiCooldownActive = true;
             btn.disabled = true;
 
-            try {
+            try
+            {
                 const res = await fetch('/.netlify/functions/ask-ai', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2199,11 +2213,14 @@
                 });
                 if (!res.ok) throw new Error('AI function not connected yet (Step 3).');
                 const data = await res.json();
-                textEl.textContent = data.hint || 'No hint returned.';
-            } catch (err) {
+                textEl.innerHTML = formatAIText(data.hint || 'No hint returned.');
+            } catch (err)
+            {
                 textEl.textContent = err.message;
-            } finally {
-                setTimeout(() => {
+            } finally
+            {
+                setTimeout(() =>
+                {
                     aiCooldownActive = false;
                     btn.disabled = false;
                 }, 15000); // 15s cooldown to protect your free Gemini quota
