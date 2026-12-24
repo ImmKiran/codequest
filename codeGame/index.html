@@ -725,12 +725,20 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="codelab-lang" onchange="loadCodeLabTemplate()"
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
-                            <option value="c">C (GCC)</option>
-                            <option value="java">Java</option>
-                            <option value="python">Python 3</option>
-                        </select>
+                       <select id="codelab-lang" onchange="loadCodeLabTemplate()"
+    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
+    <option value="c">C (GCC 14)</option>
+    <option value="cpp">C++ (G++ 14)</option>
+    <option value="csharp">C# (.NET)</option>
+    <option value="java">Java 21</option>
+    <option value="python">Python 3</option>
+    <option value="javascript">JavaScript (Node.js)</option>
+    <option value="typescript">TypeScript</option>
+    <option value="go">Go</option>
+    <option value="rust">Rust</option>
+    <option value="php">PHP</option>
+    <option value="ruby">Ruby</option>
+</select>
 
                         <button type="button" id="btn-run-code" onclick="runCodeLab()"
                             class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
