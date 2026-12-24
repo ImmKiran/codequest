@@ -725,19 +725,20 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                       <select id="codelab-lang" onchange="loadCodeLabTemplate()"
+               <select id="codelab-lang" onchange="loadCodeLabTemplate()"
     class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
-    <option value="c">C (GCC 14)</option>
-    <option value="cpp">C++ (G++ 14)</option>
-    <option value="csharp">C# (.NET)</option>
-    <option value="java">Java 21</option>
-    <option value="python">Python 3</option>
-    <option value="javascript">JavaScript (Node.js)</option>
-    <option value="typescript">TypeScript</option>
-    <option value="go">Go</option>
-    <option value="rust">Rust</option>
-    <option value="php">PHP</option>
-    <option value="ruby">Ruby</option>
+    <option value="c">C (GCC 15)</option>
+    <option value="cpp">C++ (G++ 15)</option>
+    <option value="csharp">C# (.NET 10)</option>
+    <option value="java">Java 25</option>
+    <option value="python">Python 3.14</option>
+    <option value="javascript">JavaScript (Node.js 24)</option>
+    <option value="typescript">TypeScript (Deno)</option>
+    <option value="go">Go 1.26</option>
+    <option value="rust">Rust 1.93</option>
+    <option value="php">PHP 8.5</option>
+    <option value="ruby">Ruby 4.0</option>
+    <option value="sql">SQL (SQLite 3)</option>
 </select>
 
                         <button type="button" id="btn-run-code" onclick="runCodeLab()"
@@ -2086,7 +2087,7 @@
         // Apply saved theme immediately on load
         applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
-        const CODELAB_TEMPLATES = {
+     const CODELAB_TEMPLATES = {
     c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
     cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello from CodeQuest C++ Lab!" << endl;\n    return 0;\n}`,
     csharp: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from CodeQuest C# Lab!");\n    }\n}`,
@@ -2097,7 +2098,8 @@
     go: `package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from CodeQuest Go Lab!")\n}`,
     rust: `fn main() {\n    println!("Hello from CodeQuest Rust Lab!");\n}`,
     php: `<?php\necho "Hello from CodeQuest PHP Lab!\\n";\n?>`,
-    ruby: `puts "Hello from CodeQuest Ruby Lab!"`
+    ruby: `puts "Hello from CodeQuest Ruby Lab!"`,
+    sql: `CREATE TABLE students (id INTEGER, name TEXT, score INTEGER);\nINSERT INTO students VALUES (1, 'Kiran', 95), (2, 'Asha', 88);\nSELECT * FROM students ORDER BY score DESC;`
 };
 
         let lastOutputText = '';
