@@ -15,11 +15,18 @@ exports.handler = async (event) => {
         }
 
         const compilerMap = {
-            c: 'gcc-15',
-            java: 'openjdk-25',
-            python: 'python-3.14'
-        };
-
+    c: 'gcc-14',
+    cpp: 'g++-14',
+    csharp: 'dotnet-csharp-9',
+    java: 'openjdk-21',
+    python: 'python-3.14',
+    javascript: 'nodejs-20',
+    typescript: 'typescript-deno',
+    go: 'go-1.23',
+    rust: 'rust-1.85',
+    php: 'php-8.4',
+    ruby: 'ruby-3.4'
+};
         const langKey = (language || '').toLowerCase().trim();
         const selectedCompiler = compilerMap[langKey];
 
