@@ -2087,10 +2087,18 @@
         applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
         const CODELAB_TEMPLATES = {
-            c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
-            java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CodeQuest Java Lab!");\n    }\n}`,
-            python: `print("Hello from CodeQuest Python Lab!")`
-        };
+    c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
+    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello from CodeQuest C++ Lab!" << endl;\n    return 0;\n}`,
+    csharp: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from CodeQuest C# Lab!");\n    }\n}`,
+    java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CodeQuest Java Lab!");\n    }\n}`,
+    python: `print("Hello from CodeQuest Python Lab!")`,
+    javascript: `console.log("Hello from CodeQuest JavaScript Lab!");`,
+    typescript: `const msg: string = "Hello from CodeQuest TypeScript Lab!";\nconsole.log(msg);`,
+    go: `package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from CodeQuest Go Lab!")\n}`,
+    rust: `fn main() {\n    println!("Hello from CodeQuest Rust Lab!");\n}`,
+    php: `<?php\necho "Hello from CodeQuest PHP Lab!\\n";\n?>`,
+    ruby: `puts "Hello from CodeQuest Ruby Lab!"`
+};
 
         let lastOutputText = '';
         let aiCooldownActive = false;
