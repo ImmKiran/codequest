@@ -1958,79 +1958,39 @@
         function unlockProWhatsApp()
         {
             const phone = '918763419958';
-            const msg = 'Hi! I want to unlock *CodeQuest Pro* (₹99 one-time Placement Pack).';
+            const msg = 'Hi! I want to unlock *CodeQuest Pro* (₹149 one-time Placement Pack).';
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
-        /* =========================================================
+      /* =========================================================
            12. PRO STATUS & PLACEMENT PACK
            ========================================================= */
         function isProUser()
         {
-            return localStorage.getItem('codequest_pro_unlocked') === 'true';
+            return localStorage.getItem('codequest_pro_unlocked') === 'true'
+                || localStorage.getItem('cq_is_pro') === 'true';
         }
 
-        handler: async function (response)
-                    {
-                        if (msgEl)
-                        {
-                            msgEl.textContent = '🔐 Verifying payment...';
-                            msgEl.className = 'text-xs text-amber-300 font-semibold mt-2 text-center';
-                        }
-
-                        // 3. Verify payment signature & save to Supabase
-                        const verifyRes = await fetch('/api/verify-payment', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                razorpay_order_id: response.razorpay_order_id,
-                                razorpay_payment_id: response.razorpay_payment_id,
-                                razorpay_signature: response.razorpay_signature,
-                                email,
-                                phone,
-                                amount: orderData.amount
-                            })
-                        });
-                        const verifyData = await verifyRes.json();
-
-                        if (!verifyRes.ok || !verifyData.success)
-                        {
-                            throw new Error(verifyData.error || 'Payment verification failed');
-                        }
-
-                        // 4. Unlock Pro locally and refresh UI
-                        localStorage.setItem('codequest_pro_unlocked', 'true');
-                        localStorage.setItem('cq_is_pro', 'true');
-                        localStorage.setItem('cq_pro_email', email);
-                        localStorage.removeItem('cq_codelab_used_ms');
-
-                        if (msgEl)
-                        {
-                            msgEl.textContent = '🎉 Payment successful! CodeQuest Pro is now unlocked.';
-                            msgEl.className = 'text-xs text-emerald-400 font-semibold mt-2 text-center';
-                        }
-
-                        if (typeof updateProUI === 'function') updateProUI();
-                        if (typeof updateCodeLabTimerUI === 'function') updateCodeLabTimerUI();
-
-                        setTimeout(() =>
-                        {
-                            if (typeof closeProModal === 'function') closeProModal();
-                        }, 1200);
-                    }
-                };
-
-                const rzp = new Razorpay(options);
-                rzp.open();
-            } catch (err)
+        function updateProUI()
+        {
+            const unlocked = isProUser();
+            const proBtn = document.querySelector('button[onclick="openProModal()"]');
+            if (proBtn)
             {
-                if (msgEl)
+                proBtn.innerHTML = unlocked ? '<span>⚡ Pro Active</span>' : '<span>⚡ Pro</span>';
+            }
+
+            const badge = document.getElementById('pro-hub-badge');
+            if (badge)
+            {
+                if (unlocked)
                 {
-                    msgEl.textContent = `❌ ${err.message || 'Payment failed. Please try again.'}`;
-                    msgEl.className = 'text-xs text-rose-400 font-semibold mt-2 text-center';
+                    badge.textContent = '✓ Unlocked';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
                 } else
                 {
-                    alert(err.message || 'Payment failed. Please try again.');
+                    badge.textContent = '🔒 Locked';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
                 }
             }
         }
@@ -2113,7 +2073,6 @@
         // Run on page load to reflect saved Pro status
         updateProUI();
         checkProResumeBanner();
-
         function shareScoreWhatsApp()
         {
             if (!lastRunStats.topicId) return;
