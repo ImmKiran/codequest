@@ -95,6 +95,7 @@ module.exports = async (req, res) => {
         code: fetchErr.cause?.code || null,
         cause: fetchErr.cause?.message || null,
         host,
+        keyPrefix: serviceRoleKey.slice(0, 10),
       });
     }
 
@@ -102,6 +103,7 @@ module.exports = async (req, res) => {
       const errText = await dbResponse.text();
       return res.status(500).json({
         error: `Supabase upsert failed (${dbResponse.status}): ${errText || 'Unknown error'}`,
+        keyPrefix: serviceRoleKey.slice(0, 10),
       });
     }
 
