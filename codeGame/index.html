@@ -1125,6 +1125,7 @@
                         }
 
                         // 4. Unlock Pro locally and refresh UI
+                        localStorage.setItem('codequest_pro_unlocked', 'true');
                         localStorage.setItem('cq_is_pro', 'true');
                         localStorage.setItem('cq_pro_email', email);
                         localStorage.removeItem('cq_codelab_used_ms');
