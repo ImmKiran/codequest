@@ -1969,231 +1969,68 @@
             return localStorage.getItem('codequest_pro_unlocked') === 'true';
         }
 
-        function updateProUI()
-        {
-            const unlocked = isProUser();
-            const proBtn = document.querySelector('button[onclick="openProModal()"]');
-            if (proBtn)
-            {
-                proBtn.innerHTML = unlocked ? '<span>⚡ Pro Active</span>' : '<span>⚡ Pro</span>';
-            }
-
-            const badge = document.getElementById('pro-hub-badge');
-            if (badge)
-            {
-                if (unlocked)
-                {
-                    badge.textContent = '✓ Unlocked';
-                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                } else
-                {
-                    badge.textContent = '🔒 Locked';
-                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
-                }
-            }
-        }
-
-        function checkProDownload()
-        {
-            if (!isProUser())
-            {
-                openProModal();
-                return false;
-            }
-            return true;
-        }
-        window.proQuestionCount = 40;
-
-        function setProCount(count)
-        {
-            window.proQuestionCount = count;
-            [10, 20, 40].forEach(n =>
-            {
-                const btn = document.getElementById(`pro-cnt-${n}`);
-                if (!btn) return;
-                if (n === count)
-                {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400';
-                } else
-                {
-                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400';
-                }
-            });
-        }
-
-        const PRO_SAVE_KEY = 'codequest_pro_saved_run';
-
-        function saveProProgress()
-        {
-            if (!window.isProPackRun || !activeQuestions || activeQuestions.length === 0) return;
-            const state = {
-                activeQuestions,
-                qIndex,
-                score,
-                correctCount,
-                streak,
-                bestStreak,
-                wrongAnswers,
-                proSubjectStats: window.proSubjectStats || {},
-                proQuestionCount: window.proQuestionCount || activeQuestions.length,
-                proTimeLeft: window.proTimeLeft
-            };
-            localStorage.setItem(PRO_SAVE_KEY, JSON.stringify(state));
-        }
-
-        function clearProProgress()
-        {
-            localStorage.removeItem(PRO_SAVE_KEY);
-            const banner = document.getElementById('pro-resume-banner');
-            if (banner) banner.classList.add('hidden');
-        }
-
-        function resumeProPack()
-        {
-            const raw = localStorage.getItem(PRO_SAVE_KEY);
-            if (!raw) return;
-            try
-            {
-                const state = JSON.parse(raw);
-                activeQuestions = state.activeQuestions || [];
-                qIndex = state.qIndex || 0;
-                score = state.score || 0;
-                correctCount = state.correctCount || 0;
-                streak = state.streak || 0;
-                bestStreak = state.bestStreak || 0;
-                wrongAnswers = state.wrongAnswers || [];
-                window.proSubjectStats = state.proSubjectStats || {};
-                window.proQuestionCount = state.proQuestionCount || activeQuestions.length;
-                window.isProPackRun = true;
-                startProTimer(typeof state.proTimeLeft === 'number' ? state.proTimeLeft : (activeQuestions.length * 60));
-
-                const banner = document.getElementById('pro-resume-banner');
-                if (banner) banner.classList.add('hidden');
-
-                showScreen('screen-game');
-                renderQuestion();
-            } catch (e)
-            {
-                console.error('Could not resume saved run:', e);
-                clearProProgress();
-            }
-        }
-
-        function checkProResumeBanner()
-        {
-            const raw = localStorage.getItem(PRO_SAVE_KEY);
-            const hub = document.getElementById('pro-hub-section');
-            if (!raw || !hub) return;
-
-            let banner = document.getElementById('pro-resume-banner');
-            if (!banner)
-            {
-                banner = document.createElement('div');
-                banner.id = 'pro-resume-banner';
-                banner.className = 'col-span-full w-full max-w-2xl mx-auto glass rounded-2xl p-3.5 mt-4 mb-4 border border-amber-400/50 bg-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-2';
-                hub.parentNode.insertBefore(banner, hub);
-            }
-
-            try
-            {
-                const state = JSON.parse(raw);
-                const total = state.activeQuestions?.length || 40;
-                const current = (state.qIndex || 0) + 1;
-                banner.classList.remove('hidden');
-                banner.innerHTML = `
-                    <span class="text-xs sm:text-sm text-amber-200 font-semibold">
-                        ⏸️ Unfinished Placement Pack: Q${current}/${total} (${state.score || 0} pts)
-                    </span>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="resumeProPack()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:opacity-90 transition">
-                            Resume
-                        </button>
-                        <button type="button" onclick="clearProProgress()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
-                            Discard
-                        </button>
-                    </div>
-                `;
-            } catch (e)
-            {
-                clearProProgress();
-            }
-        }
-
-        let proTimerInterval = null;
-        window.proTimeLeft = 0;
-
-        function formatProTime(seconds)
-        {
-            const m = Math.floor(seconds / 60);
-            const s = seconds % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        }
-
-        function stopProTimer()
-        {
-            if (proTimerInterval)
-            {
-                clearInterval(proTimerInterval);
-                proTimerInterval = null;
-            }
-            const timerEl = document.getElementById('pro-test-timer');
-            if (timerEl) timerEl.classList.add('hidden');
-        }
-
-        function startProTimer(totalSeconds)
-        {
-            stopProTimer();
-            window.proTimeLeft = totalSeconds;
-            const timerEl = document.getElementById('pro-test-timer');
-            const displayEl = document.getElementById('pro-timer-display');
-            if (timerEl) timerEl.classList.remove('hidden');
-
-            const updateUI = () =>
-            {
-                if (displayEl) displayEl.textContent = formatProTime(Math.max(0, window.proTimeLeft));
-                if (timerEl)
-                {
-                    if (window.proTimeLeft <= 60)
+        handler: async function (response)
                     {
-                        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold mb-3 animate-pulse';
-                    } else
-                    {
-                        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3';
+                        if (msgEl)
+                        {
+                            msgEl.textContent = '🔐 Verifying payment...';
+                            msgEl.className = 'text-xs text-amber-300 font-semibold mt-2 text-center';
+                        }
+
+                        // 3. Verify payment signature & save to Supabase
+                        const verifyRes = await fetch('/api/verify-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                email,
+                                phone,
+                                amount: orderData.amount
+                            })
+                        });
+                        const verifyData = await verifyRes.json();
+
+                        if (!verifyRes.ok || !verifyData.success)
+                        {
+                            throw new Error(verifyData.error || 'Payment verification failed');
+                        }
+
+                        // 4. Unlock Pro locally and refresh UI
+                        localStorage.setItem('codequest_pro_unlocked', 'true');
+                        localStorage.setItem('cq_is_pro', 'true');
+                        localStorage.setItem('cq_pro_email', email);
+                        localStorage.removeItem('cq_codelab_used_ms');
+
+                        if (msgEl)
+                        {
+                            msgEl.textContent = '🎉 Payment successful! CodeQuest Pro is now unlocked.';
+                            msgEl.className = 'text-xs text-emerald-400 font-semibold mt-2 text-center';
+                        }
+
+                        if (typeof updateProUI === 'function') updateProUI();
+                        if (typeof updateCodeLabTimerUI === 'function') updateCodeLabTimerUI();
+
+                        setTimeout(() =>
+                        {
+                            if (typeof closeProModal === 'function') closeProModal();
+                        }, 1200);
                     }
-                }
-            };
+                };
 
-            updateUI();
-            proTimerInterval = setInterval(() =>
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } catch (err)
             {
-                window.proTimeLeft--;
-                updateUI();
-                if (window.proTimeLeft % 5 === 0) saveProProgress();
-                if (window.proTimeLeft <= 0)
+                if (msgEl)
                 {
-                    stopProTimer();
-                    alert("⏰ Time's up! Submitting your Placement Pack.");
-                    showResults();
+                    msgEl.textContent = `❌ ${err.message || 'Payment failed. Please try again.'}`;
+                    msgEl.className = 'text-xs text-rose-400 font-semibold mt-2 text-center';
+                } else
+                {
+                    alert(err.message || 'Payment failed. Please try again.');
                 }
-            }, 1000);
-        }
-
-        function verifyProCode()
-        {
-            const input = document.getElementById('pro-code-input') || document.querySelector('#pro-modal input[type="text"], input[placeholder*="code" i], input[value*="CQPRO" i]');
-            const code = input ? input.value.trim().toUpperCase() : '';
-
-            if (code === 'CQPRO2026')
-            {
-                localStorage.setItem('codequest_pro_unlocked', 'true');
-                if (typeof updateProUI === 'function') updateProUI();
-                if (typeof closeProModal === 'function') closeProModal();
-                alert('Placement Pack unlocked!');
-            } else
-            {
-                alert('Invalid unlock code. Please check and try again.');
             }
         }
 
