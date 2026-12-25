@@ -1,17 +1,21 @@
-exports.handler = async (event) => {
-    if (event.httpMethod !== 'POST') {
-        return { statusCode: 405, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+module.exports = async (req, res) => {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
     try {
-        const { language, code, output } = JSON.parse(event.body || '{}');
+        const parsedBody =
+            typeof req.body === 'string'
+                ? JSON.parse(req.body || '{}')
+                : (req.body || {});
+
+        const { language, code, output } = parsedBody;
         const apiKey = process.env.GEMINI_API_KEY;
 
         if (!apiKey) {
-            return {
-                statusCode: 500,
-                body: JSON.stringify({ error: 'Missing GEMINI_API_KEY in Netlify Environment Variables.' })
-            };
+            return res.status(500).json({
+                error: 'Missing GEMINI_API_KEY in Vercel Environment Variables.'
+            });
         }
 
         const prompt = `You are a friendly CS tutor helping a student in CodeQuest.
@@ -69,17 +73,10 @@ Briefly explain what went wrong (or what the code does if there is no error) and
             }
         }
 
-        return {
-            statusCode: 200,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                hint: hint || lastError
-            })
-        };
+        return res.status(200).json({
+            hint: hint || lastError
+        });
     } catch (err) {
-        return {
-            statusCode: 500,
-            body: JSON.stringify({ error: 'AI error: ' + err.message })
-        };
+        return res.status(500).json({ error: 'AI error: ' + err.message });
     }
 };
