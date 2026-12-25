@@ -282,19 +282,30 @@
 
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
     <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
-        class="fixed top-4 right-4 z-40 px-2 py-1 rounded-full text-xs font-bold bg-slate-800 border border-slate-600 text-amber-300 shadow-lg hover:border-amber-400 transition">
+        class="absolute top-4 right-4 z-40 px-2 py-2 rounded-full text-xs font-bold bg-slate-800 border border-slate-600 text-amber-300 shadow-lg hover:border-amber-400 transition">
         ☀️ Light
     </button>
     <button type="button" onclick="openCodeLab()"
-        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition">
-        💻 Code Lab
+        title="Write, test, and run C, C++, Java, Python, JS and many more programs online"
+        class="group absolute top-4 left-4 z-40 inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide text-indigo-100 bg-gradient-to-r from-slate-900/90 to-indigo-950/80 backdrop-blur-md border border-indigo-400/30 shadow-lg shadow-indigo-950/50 hover:border-indigo-400/70 hover:text-white hover:shadow-indigo-500/25 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer">
+        <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-400"></span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-indigo-300 transition-transform duration-200 group-hover:rotate-12" fill="none"
+            stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-3 3 3 3m8-6l3 3-3 3m-4-9l-2 12" />
+        </svg>
+        <span>Code Lab</span>
+        <span class="hidden sm:inline text-[10px] font-medium text-indigo-300/80 border-l border-indigo-400/30 pl-2">Run
+            Code</span>
     </button>
 
     <!-- Confetti Overlay Canvas -->
     <canvas id="confetti-canvas"></canvas>
 
     <!-- Main Container -->
-    <div class="relative z-10 max-w-5xl mx-auto px-4 py-6 sm:py-10 min-h-screen flex flex-col">
+    <div class="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-6 sm:pt-14 sm:pb-10 min-h-screen flex flex-col">
 
         <!-- Persistent Top Bar -->
         <header class="flex items-center justify-between mb-6 sm:mb-8">
@@ -340,16 +351,50 @@
                     clock, and earn your developer rank.
                 </p>
             </div>
+            <div
+                class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-slate-900/60 border border-indigo-400/25 backdrop-blur-sm">
+                <div>
+                    <p class="text-xs font-semibold text-indigo-200">Want to test your own code?</p>
+                    <p class="text-[11px] text-slate-400">Write, compile &amp; run programs directly in the browser.</p>
+                </div>
+                <button type="button" onclick="openCodeLab()"
+                    class="w-fit self-start sm:self-auto shrink-0 px-4 py-2 rounded-full text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition cursor-pointer">
+                    Open Runner →
+                </button>
+            </div>
+
+            <!-- Extra Hubs Strip -->
+            <div class="grid grid-cols-3 gap-2.5 mb-6">
+                <button type="button" onclick="openDailyScreen()"
+                    class="glass rounded-2xl p-3 text-center hover:border-amber-400/50 transition flex flex-col items-center gap-1">
+                    <span class="text-xl">🔥</span>
+                    <span class="text-xs font-bold text-white">Daily</span>
+                    <span class="text-[10px] text-amber-300" id="daily-streak-badge">0 Streak</span>
+                </button>
+                <button type="button" onclick="openInterviewScreen()"
+                    class="glass rounded-2xl p-3 text-center hover:border-cyan-400/50 transition flex flex-col items-center gap-1">
+                    <span class="text-xl">💼</span>
+                    <span class="text-xs font-bold text-white">Interview</span>
+                    <span class="text-[10px] text-slate-400">Viva &amp; Q&amp;A</span>
+                </button>
+                <button type="button" onclick="openFlashcardsScreen()"
+                    class="glass rounded-2xl p-3 text-center hover:border-emerald-400/50 transition flex flex-col items-center gap-1">
+                    <span class="text-xl">🃏</span>
+                    <span class="text-xs font-bold text-white">Flashcards</span>
+                    <span class="text-[10px] text-slate-400">Quick Flip</span>
+                </button>
+            </div>
 
             <!-- Step 1: Topic Selection Grid -->
             <section class="mb-7">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">
+
                         1. Choose Subject
                     </h3>
                     <span class="text-xs text-slate-400">Best scores saved locally</span>
                 </div>
-                <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                <div id="topic-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                     <!-- Populated dynamically via JS -->
                 </div>
             </section>
@@ -377,125 +422,163 @@
                             <span class="text-lg font-extrabold">5</span>
                             <span class="text-[10px] text-slate-400">Quick</span>
                         </button>
-                        <button type="button" onclick="selectLength(8)" id="len-8"
+                        <button type="button" onclick="selectLength(10)" id="len-10"
                             class="length-btn glass rounded-2xl p-2 flex flex-col items-center justify-center transition hover:border-emerald-400/50">
-                            <span class="text-lg font-extrabold">8</span>
+                            <span class="text-lg font-extrabold">10</span>
                             <span class="text-[10px] text-slate-400">Standard</span>
                         </button>
-                        <button type="button" onclick="selectLength(15)" id="len-15"
+                        <button type="button" onclick="selectLength(20)" id="len-20"
                             class="length-btn glass rounded-2xl p-2 flex flex-col items-center justify-center transition hover:border-emerald-400/50">
-                            <span class="text-lg font-extrabold">15</span>
+                            <span class="text-lg font-extrabold">20</span>
                             <span class="text-[10px] text-slate-400">Mock Test</span>
                         </button>
                     </div>
                 </div>
-            </section>
-
-            <!-- Start Button -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" onclick="startGame()"
-                    class="w-full sm:w-auto px-10 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:via-indigo-400 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition transform active:scale-95 flex items-center justify-center gap-2">
-                    <span>Start Game</span>
-                    <span>⚡</span>
-                </button>
-            </div>
-
-            <!-- Pro Placement Hub Section -->
-            <section id="pro-hub-section" class="mt-8 w-full">
-                <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/30 shadow-xl">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div>
-                            <span
-                                class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider">
-                                ⚡ CodeQuest Pro
-                            </span>
-                            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">Placement Pack Hub</h3>
-                        </div>
-                        <span id="pro-hub-badge"
-                            class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                            🔒 Locked
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <!-- Card 1: Mock Test -->
-                        <div
-                            class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-white text-sm mb-1">🎯 Placement Mock Pack</h4>
-                                <p class="text-xs text-slate-400 mb-3">Interview-level MCQs with detailed step-by-step
-                                    explanations.</p>
-                            </div>
-                            <div class="mb-2.5">
-                                <select id="pro-subject-filter"
-                                    class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 focus:border-amber-400 focus:outline-none">
-                                    <option value="all">All Subjects (Mixed)</option>
-                                    <option value="c">C Programming</option>
-                                    <option value="cpp">C++</option>
-                                    <option value="java">Java</option>
-                                    <option value="python">Python</option>
-                                    <option value="dsa">DSA</option>
-                                    <option value="dbms">DBMS</option>
-                                    <option value="os">Operating Systems</option>
-                                    <option value="cn">Computer Networks</option>
-                                    <option value="sql">SQL</option>
-                                    <option value="web">Web Tech</option>
-                                </select>
-                            </div>
-                            <div class="flex items-center justify-center gap-2 mb-3" id="pro-count-selector">
-                                <button type="button" onclick="setProCount(10)" id="pro-cnt-10"
-                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
-                                    Quick 10
-                                </button>
-                                <button type="button" onclick="setProCount(20)" id="pro-cnt-20"
-                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
-                                    Half 20
-                                </button>
-                                <button type="button" onclick="setProCount(40)" id="pro-cnt-40"
-                                    class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400">
-                                    Full 40
-                                </button>
-                            </div>
-                            <button type="button" onclick="startProPack()"
-                                class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:opacity-90 transition">
-                                Start Placement Pack
-                            </button>
-                        </div>
-
-                        <!-- Card 2: PDF Cheat Sheets -->
-                        <div
-                            class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-white text-sm mb-1">📄 PDF Cheat Sheets</h4>
-                                <p class="text-xs text-slate-400 mb-3">Quick last-minute revision notes for C, Python,
-                                    DSA &amp; CN.</p>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <a href="cheatsheets/c-cheatsheet.pdf" target="_blank"
-                                    onclick="return checkProDownload()"
-                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                                    C Notes
-                                </a>
-                                <a href="cheatsheets/python-cheatsheet.pdf" target="_blank"
-                                    onclick="return checkProDownload()"
-                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                                    Python Notes
-                                </a>
-                                <a href="cheatsheets/dsa-cheatsheet.pdf" target="_blank"
-                                    onclick="return checkProDownload()"
-                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                                    DSA Notes
-                                </a>
-                                <a href="cheatsheets/cn-cheatsheet.pdf" target="_blank"
-                                    onclick="return checkProDownload()"
-                                    class="text-center py-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                                    CN Notes
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                <!-- Start Button -->
+                <div class="col-span-full w-full flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
+                    <button type="button" onclick="startGame()"
+                        class="w-full sm:w-auto px-10 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:via-indigo-400 hover:to-purple-500 shadow-lg shadow-indigo-500/30 transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <span>Start Game</span>
+                        <span>⚡</span>
+                    </button>
                 </div>
-            </section>
+
+                <!-- Pro Placement Hub Section -->
+                <section id="pro-hub-section" class="mt-8 w-full max-w-5xl mx-auto col-span-full clear-both">
+                    <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/30 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span
+                                    class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 uppercase tracking-wider">
+                                    ⚡ CodeQuest Pro
+                                </span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">Placement Pack Hub</h3>
+                            </div>
+                            <span id="pro-hub-badge"
+                                class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                🔒 Locked
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Card 1: Mock Test -->
+                            <div
+                                class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-white text-sm mb-1">🎯 Placement Mock Pack</h4>
+                                    <p class="text-xs text-slate-400 mb-3">Interview-level MCQs with detailed
+                                        step-by-step explanations.</p>
+                                </div>
+                                <div class="mb-2.5">
+                                    <select id="pro-subject-filter"
+                                        class="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 focus:border-amber-400 focus:outline-none">
+                                        <option value="all">All Subjects (Mixed)</option>
+                                        <option value="c">C Programming</option>
+                                        <option value="cpp">C++</option>
+                                        <option value="java">Java</option>
+                                        <option value="python">Python</option>
+                                        <option value="dsa">DSA</option>
+                                        <option value="dbms">DBMS</option>
+                                        <option value="os">Operating Systems</option>
+                                        <option value="cn">Computer Networks</option>
+                                        <option value="sql">SQL</option>
+                                        <option value="web">Web Tech</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center justify-center gap-2 mb-3" id="pro-count-selector">
+                                    <button type="button" onclick="setProCount(10)" id="pro-cnt-10"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
+                                        Quick 10
+                                    </button>
+                                    <button type="button" onclick="setProCount(20)" id="pro-cnt-20"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400">
+                                        Half 20
+                                    </button>
+                                    <button type="button" onclick="setProCount(40)" id="pro-cnt-40"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400">
+                                        Full 40
+                                    </button>
+                                </div>
+                                <button type="button" onclick="startProPack()"
+                                    class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 hover:opacity-90 transition">
+                                    Start Placement Pack
+                                </button>
+                            </div>
+
+                            <!-- Card 2: PDF Cheat Sheets -->
+                            <div
+                                class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-bold text-white text-sm mb-1">📄 PDF Cheat Sheets</h4>
+                                    <p class="text-xs text-slate-400 mb-3">Quick last-minute revision notes for all core
+                                        CS subjects.</p>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                    <a href="cheatsheets/c-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        C Notes
+                                    </a>
+                                    <a href="cheatsheets/python-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        Python Notes
+                                    </a>
+                                    <a href="cheatsheets/dsa-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        DSA Notes
+                                    </a>
+                                    <a href="cheatsheets/cn-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        CN Notes
+                                    </a>
+                                    <a href="cheatsheets/cpp-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        C++ Notes
+                                    </a>
+                                    <a href="cheatsheets/java-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        Java Notes
+                                    </a>
+                                    <a href="cheatsheets/dbms-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        DBMS Notes
+                                    </a>
+                                    <a href="cheatsheets/os-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        OS Notes
+                                    </a>
+                                    <a href="cheatsheets/sql-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        SQL Notes
+                                    </a>
+                                    <a href="cheatsheets/web-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        Web Notes
+                                    </a>
+                                    <a href="cheatsheets/oop-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        OOP Notes
+                                    </a>
+                                    <a href="cheatsheets/formulas-cheatsheet.pdf" target="_blank"
+                                        onclick="return checkProDownload()"
+                                        class="text-center py-2 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                        All Formulas
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
         </main>
 
 
@@ -725,21 +808,21 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-               <select id="codelab-lang" onchange="loadCodeLabTemplate()"
-    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
-    <option value="c">C (GCC 15)</option>
-    <option value="cpp">C++ (G++ 15)</option>
-    <option value="csharp">C# (.NET 10)</option>
-    <option value="java">Java 25</option>
-    <option value="python">Python 3.14</option>
-    <option value="javascript">JavaScript (Node.js 24)</option>
-    <option value="typescript">TypeScript (Deno)</option>
-    <option value="go">Go 1.26</option>
-    <option value="rust">Rust 1.93</option>
-    <option value="php">PHP 8.5</option>
-    <option value="ruby">Ruby 4.0</option>
-    <option value="sql">SQL (SQLite 3)</option>
-</select>
+                        <select id="codelab-lang" onchange="loadCodeLabTemplate()"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
+                            <option value="c">C (GCC 15)</option>
+                            <option value="cpp">C++ (G++ 15)</option>
+                            <option value="csharp">C# (.NET 10)</option>
+                            <option value="java">Java 25</option>
+                            <option value="python">Python 3.14</option>
+                            <option value="javascript">JavaScript (Node.js 24)</option>
+                            <option value="typescript">TypeScript (Deno)</option>
+                            <option value="go">Go 1.26</option>
+                            <option value="rust">Rust 1.93</option>
+                            <option value="php">PHP 8.5</option>
+                            <option value="ruby">Ruby 4.0</option>
+                            <option value="sql">SQL (SQLite 3)</option>
+                        </select>
 
                         <button type="button" id="btn-run-code" onclick="runCodeLab()"
                             class="px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
@@ -757,7 +840,22 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <!-- Code Editor -->
                     <div class="flex flex-col gap-2">
-                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Source Code</label>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="codelab-editor"
+                                class="text-[11px] font-bold tracking-wider uppercase text-slate-400">
+                                Source Code
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-copy-code" onclick="copyCodeLab()"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                                    📋 Copy
+                                </button>
+                                <button type="button" onclick="resetCodeLab()"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-200 hover:text-rose-200 border border-slate-700 transition">
+                                    ↺ Reset
+                                </button>
+                            </div>
+                        </div>
                         <textarea id="codelab-editor" spellcheck="false"
                             class="font-mono-code w-full h-72 sm:h-80 p-3.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-sky-400 resize-y"></textarea>
                     </div>
@@ -765,14 +863,16 @@
                     <!-- Input, Output & AI Explanation -->
                     <div class="flex flex-col gap-3">
                         <div>
-                            <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Input (stdin — optional)</label>
+                            <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Input (stdin —
+                                optional)</label>
                             <textarea id="codelab-stdin" placeholder="Enter program input here..."
                                 class="font-mono-code w-full h-20 mt-1 p-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-sky-400 resize-none"></textarea>
                         </div>
 
                         <div>
                             <div class="flex items-center justify-between">
-                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Output / Errors</label>
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Output /
+                                    Errors</label>
                                 <span id="codelab-status" class="text-[11px] text-slate-400">Ready</span>
                             </div>
                             <pre id="codelab-output"
@@ -782,17 +882,82 @@
                 </div>
 
                 <!-- AI Tutor Box -->
-                <div id="codelab-ai-box" class="hidden mt-4 p-3.5 rounded-xl bg-purple-950/40 border border-purple-400/30">
+                <div id="codelab-ai-box"
+                    class="hidden mt-4 p-3.5 rounded-xl bg-purple-950/40 border border-purple-400/30">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-bold text-purple-300">✨ AI Tutor Hint</span>
-                        <button type="button" onclick="document.getElementById('codelab-ai-box').classList.add('hidden')"
+                        <button type="button"
+                            onclick="document.getElementById('codelab-ai-box').classList.add('hidden')"
                             class="text-xs text-slate-400 hover:text-white">✕ Close</button>
                     </div>
-                    <div id="codelab-ai-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+                    <div id="codelab-ai-text"
+                        class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
                 </div>
             </div>
         </section>
+        <!-- SCREEN: DAILY CHALLENGE -->
+        <section id="screen-daily" class="hidden max-w-2xl mx-auto pb-10">
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="showScreen('screen-setup')"
+                    class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">←
+                    Back</button>
+                <span id="daily-date" class="text-xs font-semibold text-amber-300"></span>
+            </div>
+            <div class="glass rounded-2xl p-5 border border-amber-400/30">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">🔥 Question of the
+                        Day</span>
+                    <span id="daily-streak-text"
+                        class="text-xs font-bold text-white bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/40">Streak:
+                        0</span>
+                </div>
+                <h3 id="daily-question" class="text-base sm:text-lg font-bold text-white mb-4"></h3>
+                <div id="daily-options" class="grid grid-cols-1 gap-2.5 mb-4"></div>
+                <div id="daily-feedback" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+            </div>
+        </section>
 
+        <!-- SCREEN: INTERVIEW & VIVA Q&A -->
+        <section id="screen-interview" class="hidden max-w-3xl mx-auto pb-10">
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="showScreen('screen-setup')"
+                    class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">←
+                    Back</button>
+                <h2 class="text-sm font-bold text-white">💼 Interview &amp; Viva Q&amp;A</h2>
+            </div>
+            <input type="text" id="interview-search" oninput="renderInterview()"
+                placeholder="Search topic or question (e.g. pointer, SQL, deadlock)..."
+                class="w-full mb-4 px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400">
+            <div id="interview-list" class="space-y-3"></div>
+        </section>
+
+        <!-- SCREEN: FLASHCARDS -->
+        <section id="screen-flashcards" class="hidden max-w-xl mx-auto pb-10">
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="showScreen('screen-setup')"
+                    class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">←
+                    Back</button>
+                <span id="flashcard-counter" class="text-xs font-bold text-slate-300">1 / 1</span>
+            </div>
+            <div onclick="flipFlashcard()"
+                class="cursor-pointer glass rounded-2xl p-8 min-h-[220px] flex flex-col items-center justify-center text-center border border-emerald-400/30 hover:border-emerald-400/60 transition select-none">
+                <span id="flashcard-side-label"
+                    class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-3">Question • Tap to
+                    Flip</span>
+                <p id="flashcard-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4">
+                <button type="button" onclick="changeFlashcard(-1)"
+                    class="py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">←
+                    Previous</button>
+                <button type="button" onclick="shuffleFlashcard()"
+                    class="py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">🎲
+                    Random</button>
+                <button type="button" onclick="changeFlashcard(1)"
+                    class="py-2.5 rounded-xl font-bold text-xs bg-emerald-400 hover:bg-emerald-300 text-slate-950">Next
+                    →</button>
+            </div>
+        </section>
         <footer class="mt-8 text-center text-[11px] text-slate-500">
             CodeQuest • Single-file CS Quiz Game
         </footer>
@@ -813,10 +978,11 @@
                     ⚡ CODEQUEST PRO
                 </span>
                 <h2 class="text-2xl font-extrabold text-white">Unlock Placement Pack</h2>
-                <p class="text-xs text-slate-300 mt-1">Level up your prep with full mock tests &amp; cheat sheets.</p>
+                <p class="text-xs text-slate-300 mt-1">Level up your prep with full mock tests, cheat sheets &amp;
+                    unlimited Code Lab.</p>
             </div>
 
-            <ul class="space-y-2.5 text-sm text-slate-200 mb-6">
+            <ul class="space-y-2.5 text-sm text-slate-200 mb-5">
                 <li class="flex items-start gap-2">
                     <span class="text-amber-400 font-bold">✓</span>
                     <span><strong>Full Placement Mock Tests</strong> across all 8 CS subjects</span>
@@ -827,19 +993,28 @@
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="text-amber-400 font-bold">✓</span>
-                    <span><strong>Ad-free experience</strong> &amp; early access to new question banks</span>
+                    <span><strong>Unlimited Code Lab</strong> &amp; ad-free experience</span>
                 </li>
             </ul>
 
-            <div class="bg-slate-900/70 rounded-2xl p-4 text-center border border-slate-700/60 mb-5">
-                <span class="text-3xl font-extrabold text-white">₹99</span>
+            <div class="bg-slate-900/70 rounded-2xl p-3.5 text-center border border-slate-700/60 mb-4">
+                <span class="text-3xl font-extrabold text-white">₹149</span>
                 <span class="text-xs text-slate-400"> / one-time lifetime access</span>
             </div>
 
-            <button type="button" onclick="unlockProWhatsApp()"
+            <!-- Email & Phone inputs for Razorpay -->
+            <div class="space-y-2.5 mb-3">
+                <input type="email" id="pro-email-input" placeholder="Enter your email (required)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                <input type="tel" id="pro-phone-input" placeholder="Phone number (optional)"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <button type="button" onclick="startRazorpayPayment()"
                 class="w-full py-3.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-90 transition shadow-lg">
-                Get Pro Access via WhatsApp
+                Unlock Pro Now • ₹149
             </button>
+
             <div class="mt-4 pt-4 border-t border-slate-700/60">
                 <p class="text-[11px] text-slate-400 text-center mb-2">Already have an unlock code?</p>
                 <div class="flex gap-2">
@@ -858,8 +1033,151 @@
     <script src="questions.js"></script>
     <script src="pro-questions.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="extras.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
 
     <script>
+        async function startRazorpayPayment()
+        {
+            const emailInput = document.getElementById('pro-email-input');
+            const phoneInput = document.getElementById('pro-phone-input');
+            const msgEl = document.getElementById('pro-code-msg');
+
+            const email = (emailInput?.value || '').trim().toLowerCase();
+            const phone = (phoneInput?.value || '').trim();
+
+            if (!email || !email.includes('@'))
+            {
+                if (msgEl)
+                {
+                    msgEl.textContent = '⚠️ Please enter a valid email address first.';
+                    msgEl.className = 'text-xs text-rose-400 font-semibold mt-2 text-center';
+                } else
+                {
+                    alert('Please enter a valid email address first.');
+                }
+                return;
+            }
+
+            if (msgEl)
+            {
+                msgEl.textContent = '⏳ Starting payment...';
+                msgEl.className = 'text-xs text-amber-300 font-semibold mt-2 text-center';
+            }
+
+            try
+            {
+                // 1. Create order on your Netlify function
+                const orderRes = await fetch('/api/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, phone })
+                });
+                const orderData = await orderRes.json();
+
+                if (!orderRes.ok || !orderData.order_id)
+                {
+                    throw new Error(orderData.error || 'Could not create payment order');
+                }
+
+                // 2. Open Razorpay Checkout popup
+                const options = {
+                    key: orderData.key_id,
+                    amount: orderData.amount,
+                    currency: orderData.currency || 'INR',
+                    name: 'CodeQuest Pro',
+                    description: 'Lifetime Access: Placement Pack + Unlimited Code Lab',
+                    order_id: orderData.order_id,
+                    prefill: {
+                        email: email,
+                        contact: phone
+                    },
+                    theme: {
+                        color: '#f59e0b'
+                    },
+                    handler: async function (response)
+                    {
+                        if (msgEl)
+                        {
+                            msgEl.textContent = '🔐 Verifying payment...';
+                            msgEl.className = 'text-xs text-amber-300 font-semibold mt-2 text-center';
+                        }
+
+                        // 3. Verify payment signature & save to Supabase
+                        const verifyRes = await fetch('/api/verify-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                email,
+                                phone,
+                                amount: orderData.amount
+                            })
+                        });
+                        const verifyData = await verifyRes.json();
+
+                        if (!verifyRes.ok || !verifyData.success)
+                        {
+                            throw new Error(verifyData.error || 'Payment verification failed');
+                        }
+
+                        // 4. Unlock Pro locally and refresh UI
+                        localStorage.setItem('cq_is_pro', 'true');
+                        localStorage.setItem('cq_pro_email', email);
+                        localStorage.removeItem('cq_codelab_used_ms');
+
+                        if (msgEl)
+                        {
+                            msgEl.textContent = '🎉 Payment successful! CodeQuest Pro is now unlocked.';
+                            msgEl.className = 'text-xs text-emerald-400 font-semibold mt-2 text-center';
+                        }
+
+                        if (typeof updateProUI === 'function') updateProUI();
+                        if (typeof updateCodeLabTimerUI === 'function') updateCodeLabTimerUI();
+
+                        setTimeout(() =>
+                        {
+                            if (typeof closeProModal === 'function') closeProModal();
+                        }, 1200);
+                    }
+                };
+
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } catch (err)
+            {
+                if (msgEl)
+                {
+                    msgEl.textContent = `❌ ${err.message || 'Payment failed. Please try again.'}`;
+                    msgEl.className = 'text-xs text-rose-400 font-semibold mt-2 text-center';
+                } else
+                {
+                    alert(err.message || 'Payment failed. Please try again.');
+                }
+            }
+        }
+        function shuffleQuestionOptions(item)
+        {
+            const pairs = item.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === item.answer
+            }));
+
+            for (let i = pairs.length - 1; i > 0; i--)
+            {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+            }
+
+            return {
+                ...item,
+                options: pairs.map(p => p.text),
+                answer: pairs.findIndex(p => p.isCorrect)
+            };
+        }
         /* =========================================================
            2. APP STATE & WEB AUDIO SOUND SYNTHESIS
            ========================================================= */
@@ -882,9 +1200,11 @@
 
         let audioCtx = null;
 
-        function playTone(type) {
+        function playTone(type)
+        {
             if (!soundEnabled) return;
-            try {
+            try
+            {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -894,7 +1214,8 @@
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
 
-                if (type === 'correct') {
+                if (type === 'correct')
+                {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(523.25, now); // C5
                     osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
@@ -902,7 +1223,8 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
                     osc.start(now);
                     osc.stop(now + 0.3);
-                } else if (type === 'wrong') {
+                } else if (type === 'wrong')
+                {
                     osc.type = 'sawtooth';
                     osc.frequency.setValueAtTime(220, now);
                     osc.frequency.linearRampToValueAtTime(140, now + 0.22);
@@ -910,8 +1232,10 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
                     osc.start(now);
                     osc.stop(now + 0.26);
-                } else if (type === 'finish') {
-                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                } else if (type === 'finish')
+                {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) =>
+                    {
                         const o = audioCtx.createOscillator();
                         const g = audioCtx.createGain();
                         o.type = 'triangle';
@@ -924,12 +1248,14 @@
                         o.stop(now + i * 0.09 + 0.32);
                     });
                 }
-            } catch (e) {
+            } catch (e)
+            {
                 // Audio safely ignored if blocked
             }
         }
 
-        function toggleSound() {
+        function toggleSound()
+        {
             soundEnabled = !soundEnabled;
             document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
             document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
@@ -938,21 +1264,28 @@
         /* =========================================================
            3. LOCAL STORAGE HIGH SCORES
            ========================================================= */
-        function getBestScore(topicId) {
-            try {
+        function getBestScore(topicId)
+        {
+            try
+            {
                 const raw = localStorage.getItem('codequest_best_' + topicId);
                 return raw ? parseInt(raw, 10) : 0;
-            } catch {
+            } catch
+            {
                 return 0;
             }
         }
 
-        function saveBestScore(topicId, val) {
-            try {
-                if (val > getBestScore(topicId)) {
+        function saveBestScore(topicId, val)
+        {
+            try
+            {
+                if (val > getBestScore(topicId))
+                {
                     localStorage.setItem('codequest_best_' + topicId, String(val));
                 }
-            } catch {
+            } catch
+            {
                 // Ignore storage quota issues
             }
         }
@@ -960,20 +1293,25 @@
         /* =========================================================
            4. RENDER SETUP SCREEN
            ========================================================= */
-        function renderSetup() {
+        function renderSetup()
+        {
             const topicGrid = document.getElementById('topic-grid');
-            topicGrid.innerHTML = TOPICS.map(t => {
+            topicGrid.innerHTML = TOPICS.map(t =>
+            {
                 const best = getBestScore(t.id);
                 const sel = t.id === selectedTopicId ? 'selected' : '';
+                const bestBadgeClass = best > 0
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40 shadow-sm shadow-amber-500/10'
+                    : 'bg-slate-800/80 text-slate-300 border border-slate-700/70';
                 return `
                     <button type="button" onclick="selectTopic('${t.id}')"
                         class="topic-card ${sel} glass rounded-2xl p-4 text-left flex flex-col justify-between h-full">
                         <div>
                             <div class="flex items-center justify-between mb-2">
                                 <span class="w-10 h-10 rounded-xl bg-gradient-to-br ${t.color} flex items-center justify-center text-xl shadow-md">${t.icon}</span>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/70">
-                                    Best: ${best}
-                                </span>
+                              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${bestBadgeClass}">
+    ${best > 0 ? '🏆 ' : ''}Best: ${best}
+</span>
                             </div>
                             <h4 class="font-bold text-white text-base mb-1">${t.name}</h4>
                             <p class="text-xs text-slate-400 leading-relaxed">${t.desc}</p>
@@ -983,7 +1321,8 @@
             }).join('');
 
             const modeGrid = document.getElementById('mode-grid');
-            modeGrid.innerHTML = MODES.map(m => {
+            modeGrid.innerHTML = MODES.map(m =>
+            {
                 const sel = m.id === selectedModeId ? 'selected' : '';
                 return `
                     <button type="button" onclick="selectMode('${m.id}')"
@@ -996,42 +1335,55 @@
             }).join('');
         }
 
-        function selectTopic(id) {
+        function selectTopic(id)
+        {
             selectedTopicId = id;
             renderSetup();
         }
 
-        function selectMode(id) {
+        function selectMode(id)
+        {
             selectedModeId = id;
             renderSetup();
         }
 
-        function selectLength(n) {
+        function selectLength(n)
+        {
             selectedLength = n;
             document.getElementById('len-5').classList.toggle('selected', n === 5);
-            document.getElementById('len-8').classList.toggle('selected', n === 8);
-            document.getElementById('len-15').classList.toggle('selected', n === 15);
+            document.getElementById('len-10').classList.toggle('selected', n === 10);
+            document.getElementById('len-20').classList.toggle('selected', n === 20);
         }
 
         /* =========================================================
            5. SCREEN SWITCHING & SYNTAX HIGHLIGHTER
            ========================================================= */
-        function showScreen(id) {
-            ['screen-setup', 'screen-game', 'screen-results', 'screen-codelab'].forEach(s => {
+        function showScreen(id)
+        {
+            ['screen-setup', 'screen-game', 'screen-results', 'screen-codelab', 'screen-daily', 'screen-interview', 'screen-flashcards'].forEach(s =>
+            {
                 const el = document.getElementById(s);
                 if (el) el.classList.toggle('hidden', s !== id);
             });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
 
-        function goHome() {
+            // Hide top header on Daily, Interview, and Flashcards screens
+            const header = document.querySelector('header');
+            if (header)
+            {
+                const hideOn = ['screen-daily', 'screen-interview', 'screen-flashcards'];
+                header.classList.toggle('hidden', hideOn.includes(id));
+            }
+        }
+        function goHome()
+        {
             clearInterval(timerInterval);
             renderSetup();
             showScreen('screen-setup');
             document.getElementById('pro-hub-section')?.classList.remove('hidden');
         }
 
-        function escapeHtml(str) {
+        function escapeHtml(str)
+        {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -1040,7 +1392,8 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function highlightCode(code) {
+        function highlightCode(code)
+        {
             let html = escapeHtml(code);
             // Strings
             html = html.replace(/(&quot;.*?&quot;|"[^"]*"|'[^']*')/g, '<span class="tok-str">$1</span>');
@@ -1054,22 +1407,25 @@
         /* =========================================================
            6. GAMEPLAY LOGIC
            ========================================================= */
-        function shuffle(arr) {
+        function shuffle(arr)
+        {
             const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
+            for (let i = copy.length - 1; i > 0; i--)
+            {
                 const j = Math.floor(Math.random() * (i + 1));
                 [copy[i], copy[j]] = [copy[j], copy[i]];
             }
             return copy;
         }
 
-        function startGame() {
+        function startGame()
+        {
             const modeBadge = document.getElementById('badge-mode');
             if (modeBadge) modeBadge.classList.remove('hidden');
 
             window.isProPackRun = false;
             const pool = shuffle(QUESTION_BANK[selectedTopicId]);
-            activeQuestions = pool.slice(0, Math.min(selectedLength, pool.length));
+            activeQuestions = pool.slice(0, Math.min(selectedLength, pool.length)).map(shuffleQuestionOptions);
             qIndex = 0;
             score = 0;
             correctCount = 0;
@@ -1093,44 +1449,53 @@
             renderQuestion();
         }
 
-        function updateHud() {
+        function updateHud()
+        {
             document.getElementById('score-display').textContent = score;
             const streakBadge = document.getElementById('streak-badge');
-            if (streak >= 2) {
+            if (streak >= 2)
+            {
                 streakBadge.classList.remove('hidden');
                 streakBadge.textContent = `🔥 x${Math.min(streak, 5)} Streak`;
-            } else {
+            } else
+            {
                 streakBadge.classList.add('hidden');
             }
 
-            if (selectedModeId === 'survival') {
+            if (selectedModeId === 'survival')
+            {
                 document.getElementById('lives-display').innerHTML =
                     Array.from({ length: 3 }, (_, i) => i < lives ? '❤️' : '🖤').join('');
             }
         }
 
-        function startTimer() {
+        function startTimer()
+        {
             clearInterval(timerInterval);
             if (selectedModeId !== 'time') return;
             timeLeft = 20;
             updateTimerUI();
-            timerInterval = setInterval(() => {
+            timerInterval = setInterval(() =>
+            {
                 timeLeft--;
                 updateTimerUI();
-                if (timeLeft <= 0) {
+                if (timeLeft <= 0)
+                {
                     clearInterval(timerInterval);
                     if (!answered) handleAnswer(-1, true);
                 }
             }, 1000);
         }
 
-        function updateTimerUI() {
+        function updateTimerUI()
+        {
             document.getElementById('timer-text').textContent = `⏱ ${timeLeft}s`;
             const pct = Math.max(0, (timeLeft / 20) * 100);
             document.getElementById('timer-bar').style.width = `${pct}%`;
         }
 
-        function renderQuestion() {
+        function renderQuestion()
+        {
             answered = false;
             const q = activeQuestions[qIndex];
             const card = document.getElementById('question-card');
@@ -1142,11 +1507,13 @@
             document.getElementById('q-prompt').textContent = q.prompt;
 
             const codeWrap = document.getElementById('q-code-wrap');
-            if (q.code) {
+            if (q.code)
+            {
                 codeWrap.classList.remove('hidden');
                 document.getElementById('q-lang-label').textContent = q.lang || 'code';
                 document.getElementById('q-code').innerHTML = highlightCode(q.code);
-            } else {
+            } else
+            {
                 codeWrap.classList.add('hidden');
             }
 
@@ -1166,12 +1533,14 @@
             startTimer();
 
             const topicBadge = document.getElementById('badge-topic');
-            if (topicBadge && activeQuestions[qIndex]?.subject) {
+            if (topicBadge && activeQuestions[qIndex]?.subject)
+            {
                 topicBadge.textContent = activeQuestions[qIndex].subject;
             }
         }
 
-        function handleAnswer(idx, isTimeout) {
+        function handleAnswer(idx, isTimeout)
+        {
             if (answered) return;
             answered = true;
             clearInterval(timerInterval);
@@ -1182,32 +1551,40 @@
             const fbBox = document.getElementById('feedback-box');
 
             // Track subject-wise score for Placement Pack
-            if (window.isProPackRun) {
+            if (window.isProPackRun)
+            {
                 const subj = q.subject || 'General';
                 if (!window.proSubjectStats) window.proSubjectStats = {};
-                if (!window.proSubjectStats[subj]) {
+                if (!window.proSubjectStats[subj])
+                {
                     window.proSubjectStats[subj] = { correct: 0, total: 0 };
                 }
                 window.proSubjectStats[subj].total += 1;
-                if (isCorrect) {
+                if (isCorrect)
+                {
                     window.proSubjectStats[subj].correct += 1;
                 }
             }
 
             // Disable all option buttons & highlight right/wrong
-            q.options.forEach((_, i) => {
+            q.options.forEach((_, i) =>
+            {
                 const btn = document.getElementById(`opt-${i}`);
                 btn.disabled = true;
-                if (i === q.answer) {
+                if (i === q.answer)
+                {
                     btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-emerald-500/20 border-2 border-emerald-400 flex items-center gap-3 text-sm sm:text-base font-semibold text-emerald-200';
-                } else if (i === idx && !isCorrect) {
+                } else if (i === idx && !isCorrect)
+                {
                     btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-rose-500/20 border-2 border-rose-400 flex items-center gap-3 text-sm sm:text-base font-semibold text-rose-200';
-                } else {
+                } else
+                {
                     btn.className = 'rounded-2xl p-3.5 sm:p-4 text-left bg-slate-800/30 border border-slate-700/40 flex items-center gap-3 text-sm sm:text-base text-slate-500 opacity-60';
                 }
             });
 
-            if (isCorrect) {
+            if (isCorrect)
+            {
                 streak++;
                 bestStreak = Math.max(bestStreak, streak);
                 correctCount++;
@@ -1224,7 +1601,8 @@
                 document.getElementById('fb-icon').textContent = '🎉';
                 document.getElementById('fb-title').textContent = `Correct! +${earned} pts${speedBonus ? ` (incl. +${speedBonus} speed bonus)` : ''}`;
                 document.getElementById('fb-title').className = 'font-bold text-base text-emerald-300';
-            } else {
+            } else
+            {
                 streak = 0;
                 if (selectedModeId === 'survival') lives--;
                 wrongAnswers.push({
@@ -1251,10 +1629,13 @@
             updateHud();
         }
 
-        function nextQuestion() {
-            if ((selectedModeId === 'survival' && lives <= 0) || qIndex >= activeQuestions.length - 1) {
+        function nextQuestion()
+        {
+            if ((selectedModeId === 'survival' && lives <= 0) || qIndex >= activeQuestions.length - 1)
+            {
                 showResults();
-            } else {
+            } else
+            {
                 qIndex++;
                 saveProProgress();
                 renderQuestion();
@@ -1264,7 +1645,8 @@
         /* =========================================================
            7. RESULTS SCREEN
            ========================================================= */
-        function showResults() {
+        function showResults()
+        {
             clearInterval(timerInterval);
             stopProTimer();
             if (window.isProPackRun) clearProProgress();
@@ -1296,7 +1678,8 @@
 
             const reviewSec = document.getElementById('review-section');
             const reviewList = document.getElementById('review-list');
-            if (wrongAnswers.length > 0) {
+            if (wrongAnswers.length > 0)
+            {
                 reviewSec.classList.remove('hidden');
                 reviewList.innerHTML = wrongAnswers.map(item => `
                     <div class="rounded-2xl p-4 bg-slate-800/60 border border-slate-700/60">
@@ -1306,23 +1689,28 @@
                         <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.exp)}</p>
                     </div>
                 `).join('');
-            } else {
+            } else
+            {
                 reviewSec.classList.add('hidden');
             }
 
             // Subject-wise breakdown card (Placement Pack only)
             let subjBox = document.getElementById('pro-subject-breakdown');
-            if (window.isProPackRun && window.proSubjectStats && Object.keys(window.proSubjectStats).length > 0) {
-                if (!subjBox) {
+            if (window.isProPackRun && window.proSubjectStats && Object.keys(window.proSubjectStats).length > 0)
+            {
+                if (!subjBox)
+                {
                     subjBox = document.createElement('div');
                     subjBox.id = 'pro-subject-breakdown';
                     subjBox.className = 'glass rounded-2xl p-4 sm:p-5 border border-slate-700/60 mt-4 mb-4 text-left';
-                    if (reviewSec && reviewSec.parentNode) {
+                    if (reviewSec && reviewSec.parentNode)
+                    {
                         reviewSec.parentNode.insertBefore(subjBox, reviewSec);
                     }
                 }
                 subjBox.classList.remove('hidden');
-                const rows = Object.entries(window.proSubjectStats).map(([subj, data]) => {
+                const rows = Object.entries(window.proSubjectStats).map(([subj, data]) =>
+                {
                     const pct = Math.round((data.correct / data.total) * 100);
                     const color = pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-rose-400';
                     const barColor = pct >= 70 ? 'bg-emerald-400' : pct >= 40 ? 'bg-amber-400' : 'bg-rose-400';
@@ -1342,7 +1730,8 @@
                     <h3 class="text-sm font-bold text-white mb-3">📊 Subject-wise Breakdown</h3>
                     ${rows}
                 `;
-            } else if (subjBox) {
+            } else if (subjBox)
+            {
                 subjBox.classList.add('hidden');
             }
 
@@ -1355,10 +1744,13 @@
             if (accuracy >= 70) launchConfetti();
         }
 
-        function playAgain() {
-            if (window.isProPackRun) {
+        function playAgain()
+        {
+            if (window.isProPackRun)
+            {
                 startProPack();
-            } else {
+            } else
+            {
                 startGame();
             }
         }
@@ -1366,15 +1758,18 @@
         /* =========================================================
            8. KEYBOARD SHORTCUTS (1-4 / A-D / Enter)
            ========================================================= */
-        document.addEventListener('keydown', (e) => {
+        document.addEventListener('keydown', (e) =>
+        {
             const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
             if (!gameVisible) return;
 
             const key = e.key.toLowerCase();
-            if (!answered) {
+            if (!answered)
+            {
                 const map = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2, '4': 3, 'd': 3 };
                 if (map[key] !== undefined) handleAnswer(map[key], false);
-            } else if (key === 'enter' || key === ' ') {
+            } else if (key === 'enter' || key === ' ')
+            {
                 e.preventDefault();
                 nextQuestion();
             }
@@ -1388,16 +1783,19 @@
         let particles = [];
         let animId = null;
 
-        function resizeCanvas() {
+        function resizeCanvas()
+        {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        function launchConfetti() {
+        function launchConfetti()
+        {
             const colors = ['#38bdf8', '#a855f7', '#10b981', '#fbbf24', '#f472b6'];
-            for (let i = 0; i < 42; i++) {
+            for (let i = 0; i < 42; i++)
+            {
                 particles.push({
                     x: canvas.width / 2 + (Math.random() - 0.5) * 180,
                     y: canvas.height * 0.35,
@@ -1411,9 +1809,11 @@
             if (!animId) animateConfetti();
         }
 
-        function animateConfetti() {
+        function animateConfetti()
+        {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
+            particles.forEach(p =>
+            {
                 p.x += p.vx;
                 p.y += p.vy;
                 p.vy += 0.25;
@@ -1424,9 +1824,11 @@
             });
             particles = particles.filter(p => p.life > 0);
             ctx.globalAlpha = 1;
-            if (particles.length > 0) {
+            if (particles.length > 0)
+            {
                 animId = requestAnimationFrame(animateConfetti);
-            } else {
+            } else
+            {
                 animId = null;
             }
         }
@@ -1435,10 +1837,13 @@
         renderSetup();
         let lastRunStats = { topicId: '', score: 0, accuracy: 0, streak: 0, saved: false };
 
-        function getLeaderboard(topicId) {
-            try {
+        function getLeaderboard(topicId)
+        {
+            try
+            {
                 return JSON.parse(localStorage.getItem('cq_lb_' + topicId)) || [];
-            } catch {
+            } catch
+            {
                 return [];
             }
         }
@@ -1450,11 +1855,13 @@
         const SUPABASE_KEY = 'sb_publishable_uV1hhqqioVGiWfUbNVQevw_RkFlZmML';
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        async function renderLeaderboard(topicId) {
+        async function renderLeaderboard(topicId)
+        {
             const list = document.getElementById('lb-list');
             const topicObj = TOPICS.find(t => t.id === topicId);
             const nameEl = document.getElementById('lb-topic-name');
-            if (nameEl) {
+            if (nameEl)
+            {
                 nameEl.textContent = topicId === 'placement_pack'
                     ? 'Placement Pack'
                     : (topicObj ? topicObj.name : topicId);
@@ -1471,13 +1878,15 @@
                 .order('accuracy', { ascending: false })
                 .limit(5);
 
-            if (error) {
+            if (error)
+            {
                 console.error('Supabase fetch error:', error);
                 list.innerHTML = '<p class="text-rose-400 text-center py-2">Could not load scores.</p>';
                 return;
             }
 
-            if (!data || data.length === 0) {
+            if (!data || data.length === 0)
+            {
                 list.innerHTML = '<p class="text-slate-400 text-center py-2">No scores saved yet. Be the first!</p>';
                 return;
             }
@@ -1496,7 +1905,8 @@
             `).join('');
         }
 
-        async function saveToLeaderboard() {
+        async function saveToLeaderboard()
+        {
             if (lastRunStats.saved || !lastRunStats.topicId) return;
             const input = document.getElementById('lb-name-input');
             const playerName = (input && input.value.trim()) || 'Player';
@@ -1513,7 +1923,8 @@
                     streak: lastRunStats.streak
                 }]);
 
-            if (error) {
+            if (error)
+            {
                 console.error('Supabase insert error:', error);
                 if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
                 alert('Failed to save score. Check console (F12).');
@@ -1525,22 +1936,26 @@
             renderLeaderboard(lastRunStats.topicId);
         }
 
-        function clearLeaderboard() {
+        function clearLeaderboard()
+        {
             alert('Global leaderboard cannot be cleared from the browser.');
         }
 
         /* =========================================================
            11. PRO MODE MODAL
            ========================================================= */
-        function openProModal() {
+        function openProModal()
+        {
             document.getElementById('pro-modal').classList.remove('hidden');
         }
 
-        function closeProModal() {
+        function closeProModal()
+        {
             document.getElementById('pro-modal').classList.add('hidden');
         }
 
-        function unlockProWhatsApp() {
+        function unlockProWhatsApp()
+        {
             const phone = '918763419958';
             const msg = 'Hi! I want to unlock *CodeQuest Pro* (₹99 one-time Placement Pack).';
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -1549,31 +1964,39 @@
         /* =========================================================
            12. PRO STATUS & PLACEMENT PACK
            ========================================================= */
-        function isProUser() {
+        function isProUser()
+        {
             return localStorage.getItem('codequest_pro_unlocked') === 'true';
         }
 
-        function updateProUI() {
+        function updateProUI()
+        {
             const unlocked = isProUser();
             const proBtn = document.querySelector('button[onclick="openProModal()"]');
-            if (proBtn) {
+            if (proBtn)
+            {
                 proBtn.innerHTML = unlocked ? '<span>⚡ Pro Active</span>' : '<span>⚡ Pro</span>';
             }
 
             const badge = document.getElementById('pro-hub-badge');
-            if (badge) {
-                if (unlocked) {
+            if (badge)
+            {
+                if (unlocked)
+                {
                     badge.textContent = '✓ Unlocked';
                     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                } else {
+                } else
+                {
                     badge.textContent = '🔒 Locked';
                     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
                 }
             }
         }
 
-        function checkProDownload() {
-            if (!isProUser()) {
+        function checkProDownload()
+        {
+            if (!isProUser())
+            {
                 openProModal();
                 return false;
             }
@@ -1581,14 +2004,18 @@
         }
         window.proQuestionCount = 40;
 
-        function setProCount(count) {
+        function setProCount(count)
+        {
             window.proQuestionCount = count;
-            [10, 20, 40].forEach(n => {
+            [10, 20, 40].forEach(n =>
+            {
                 const btn = document.getElementById(`pro-cnt-${n}`);
                 if (!btn) return;
-                if (n === count) {
+                if (n === count)
+                {
                     btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-400/20 text-amber-300 border-amber-400';
-                } else {
+                } else
+                {
                     btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400';
                 }
             });
@@ -1596,7 +2023,8 @@
 
         const PRO_SAVE_KEY = 'codequest_pro_saved_run';
 
-        function saveProProgress() {
+        function saveProProgress()
+        {
             if (!window.isProPackRun || !activeQuestions || activeQuestions.length === 0) return;
             const state = {
                 activeQuestions,
@@ -1613,16 +2041,19 @@
             localStorage.setItem(PRO_SAVE_KEY, JSON.stringify(state));
         }
 
-        function clearProProgress() {
+        function clearProProgress()
+        {
             localStorage.removeItem(PRO_SAVE_KEY);
             const banner = document.getElementById('pro-resume-banner');
             if (banner) banner.classList.add('hidden');
         }
 
-        function resumeProPack() {
+        function resumeProPack()
+        {
             const raw = localStorage.getItem(PRO_SAVE_KEY);
             if (!raw) return;
-            try {
+            try
+            {
                 const state = JSON.parse(raw);
                 activeQuestions = state.activeQuestions || [];
                 qIndex = state.qIndex || 0;
@@ -1641,26 +2072,30 @@
 
                 showScreen('screen-game');
                 renderQuestion();
-            } catch (e) {
+            } catch (e)
+            {
                 console.error('Could not resume saved run:', e);
                 clearProProgress();
             }
         }
 
-        function checkProResumeBanner() {
+        function checkProResumeBanner()
+        {
             const raw = localStorage.getItem(PRO_SAVE_KEY);
             const hub = document.getElementById('pro-hub-section');
             if (!raw || !hub) return;
 
             let banner = document.getElementById('pro-resume-banner');
-            if (!banner) {
+            if (!banner)
+            {
                 banner = document.createElement('div');
                 banner.id = 'pro-resume-banner';
-                banner.className = 'glass rounded-2xl p-3.5 mb-4 border border-amber-400/50 bg-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-2';
+                banner.className = 'col-span-full w-full max-w-2xl mx-auto glass rounded-2xl p-3.5 mt-4 mb-4 border border-amber-400/50 bg-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-2';
                 hub.parentNode.insertBefore(banner, hub);
             }
 
-            try {
+            try
+            {
                 const state = JSON.parse(raw);
                 const total = state.activeQuestions?.length || 40;
                 const current = (state.qIndex || 0) + 1;
@@ -1680,7 +2115,8 @@
                         </button>
                     </div>
                 `;
-            } catch (e) {
+            } catch (e)
+            {
                 clearProProgress();
             }
         }
@@ -1688,14 +2124,17 @@
         let proTimerInterval = null;
         window.proTimeLeft = 0;
 
-        function formatProTime(seconds) {
+        function formatProTime(seconds)
+        {
             const m = Math.floor(seconds / 60);
             const s = seconds % 60;
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        function stopProTimer() {
-            if (proTimerInterval) {
+        function stopProTimer()
+        {
+            if (proTimerInterval)
+            {
                 clearInterval(proTimerInterval);
                 proTimerInterval = null;
             }
@@ -1703,30 +2142,37 @@
             if (timerEl) timerEl.classList.add('hidden');
         }
 
-        function startProTimer(totalSeconds) {
+        function startProTimer(totalSeconds)
+        {
             stopProTimer();
             window.proTimeLeft = totalSeconds;
             const timerEl = document.getElementById('pro-test-timer');
             const displayEl = document.getElementById('pro-timer-display');
             if (timerEl) timerEl.classList.remove('hidden');
 
-            const updateUI = () => {
+            const updateUI = () =>
+            {
                 if (displayEl) displayEl.textContent = formatProTime(Math.max(0, window.proTimeLeft));
-                if (timerEl) {
-                    if (window.proTimeLeft <= 60) {
+                if (timerEl)
+                {
+                    if (window.proTimeLeft <= 60)
+                    {
                         timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold mb-3 animate-pulse';
-                    } else {
+                    } else
+                    {
                         timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold mb-3';
                     }
                 }
             };
 
             updateUI();
-            proTimerInterval = setInterval(() => {
+            proTimerInterval = setInterval(() =>
+            {
                 window.proTimeLeft--;
                 updateUI();
                 if (window.proTimeLeft % 5 === 0) saveProProgress();
-                if (window.proTimeLeft <= 0) {
+                if (window.proTimeLeft <= 0)
+                {
                     stopProTimer();
                     alert("⏰ Time's up! Submitting your Placement Pack.");
                     showResults();
@@ -1734,25 +2180,32 @@
             }, 1000);
         }
 
-        function verifyProCode() {
+        function verifyProCode()
+        {
             const input = document.getElementById('pro-code-input') || document.querySelector('#pro-modal input[type="text"], input[placeholder*="code" i], input[value*="CQPRO" i]');
             const code = input ? input.value.trim().toUpperCase() : '';
 
-            if (code === 'CQPRO2026') {
+            if (code === 'CQPRO2026')
+            {
                 localStorage.setItem('codequest_pro_unlocked', 'true');
                 if (typeof updateProUI === 'function') updateProUI();
                 if (typeof closeProModal === 'function') closeProModal();
                 alert('Placement Pack unlocked!');
-            } else {
+            } else
+            {
                 alert('Invalid unlock code. Please check and try again.');
             }
         }
 
-        function startProPack() {
-            if (!isProUser()) {
-                if (typeof openProModal === 'function') {
+        function startProPack()
+        {
+            if (!isProUser())
+            {
+                if (typeof openProModal === 'function')
+                {
                     openProModal();
-                } else {
+                } else
+                {
                     alert('Please unlock the Placement Pack first!');
                 }
                 return;
@@ -1782,7 +2235,8 @@
                     }))
                 );
 
-            if (allProQuestionsWithSubject.length === 0) {
+            if (allProQuestionsWithSubject.length === 0)
+            {
                 alert('No questions found for this subject yet. Try "All Subjects (Mixed)".');
                 return;
             }
@@ -1796,7 +2250,7 @@
                 prompt: item.q,
                 exp: item.explanation,
                 subject: item.subject
-            }));
+            })).map(shuffleQuestionOptions);
 
             qIndex = 0;
             score = 0;
@@ -1822,7 +2276,8 @@
         updateProUI();
         checkProResumeBanner();
 
-        function shareScoreWhatsApp() {
+        function shareScoreWhatsApp()
+        {
             if (!lastRunStats.topicId) return;
             const topicObj = TOPICS.find(t => t.id === lastRunStats.topicId);
             const topicName = topicObj ? topicObj.name : lastRunStats.topicId.toUpperCase();
@@ -1835,50 +2290,61 @@
 
         const BOOKMARK_KEY = 'codequest_bookmarked_questions';
 
-        function getBookmarks() {
-            try {
+        function getBookmarks()
+        {
+            try
+            {
                 return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]');
-            } catch {
+            } catch
+            {
                 return [];
             }
         }
 
-        function saveBookmarks(list) {
+        function saveBookmarks(list)
+        {
             localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
         }
 
-        function isCurrentQuestionBookmarked() {
+        function isCurrentQuestionBookmarked()
+        {
             const q = (activeQuestions && activeQuestions[qIndex]) ? activeQuestions[qIndex] : null;
             if (!q) return false;
             return getBookmarks().some(item => item.question === q.question);
         }
 
-        function updateBookmarkBtnUI() {
+        function updateBookmarkBtnUI()
+        {
             const btn = document.getElementById('btn-bookmark-q');
             const icon = document.getElementById('bookmark-icon');
             const label = document.getElementById('bookmark-label');
             if (!btn || !icon || !label) return;
 
-            if (isCurrentQuestionBookmarked()) {
+            if (isCurrentQuestionBookmarked())
+            {
                 icon.textContent = '★';
                 label.textContent = 'Bookmarked';
                 btn.className = 'ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-bold mb-3 transition';
-            } else {
+            } else
+            {
                 icon.textContent = '☆';
                 label.textContent = 'Bookmark';
                 btn.className = 'ml-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold mb-3 hover:border-amber-400 hover:text-amber-300 transition';
             }
         }
 
-        function toggleBookmarkCurrent() {
+        function toggleBookmarkCurrent()
+        {
             const q = (activeQuestions && activeQuestions[qIndex]) ? activeQuestions[qIndex] : null;
             if (!q) return;
 
             let list = getBookmarks();
             const existsIdx = list.findIndex(item => item.question === q.question);
-            if (existsIdx >= 0) {
+            if (existsIdx >= 0)
+            {
                 list.splice(existsIdx, 1);
-            } else {
+            } else
+            {
                 list.push({
                     question: q.question,
                     subject: q.subject || 'General',
@@ -1891,7 +2357,8 @@
             updateBookmarkBtnUI();
         }
 
-        function openBookmarksModal() {
+        function openBookmarksModal()
+        {
             const list = getBookmarks();
             let modal = document.getElementById('cq-bookmarks-modal');
             if (modal) modal.remove();
@@ -1926,7 +2393,8 @@
             document.body.appendChild(modal);
         }
 
-        function removeBookmarkByIndex(idx) {
+        function removeBookmarkByIndex(idx)
+        {
             const list = getBookmarks();
             list.splice(idx, 1);
             saveBookmarks(list);
@@ -1934,7 +2402,8 @@
             updateBookmarkBtnUI();
         }
 
-        function downloadResultsReport() {
+        function downloadResultsReport()
+        {
             const studentName = (prompt('Enter Student Name (optional):', '') || '').trim();
             const rollNo = (prompt('Enter Roll No. / ID (optional):', '') || '').trim();
             const studentLine = (studentName || rollNo)
@@ -1961,7 +2430,8 @@
 
             const statsEntries = Object.entries(window.proSubjectStats || {});
             let subjectRowsHtml = '';
-            if (statsEntries.length > 0) {
+            if (statsEntries.length > 0)
+            {
                 subjectRowsHtml = `
                     <h2 style="font-size:15px;margin:22px 0 10px;color:#0f172a;">Subject-wise Breakdown</h2>
                     <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -1973,19 +2443,20 @@
                             </tr>
                         </thead>
                         <tbody>
-                            ${statsEntries.map(([subject, s]) => {
-                                const c = s.correct || 0;
-                                const t = s.total || 0;
-                                const pct = t > 0 ? Math.round((c / t) * 100) : 0;
-                                const color = pct >= 70 ? '#15803d' : pct >= 40 ? '#b45309' : '#be123c';
-                                return `
+                            ${statsEntries.map(([subject, s]) =>
+                {
+                    const c = s.correct || 0;
+                    const t = s.total || 0;
+                    const pct = t > 0 ? Math.round((c / t) * 100) : 0;
+                    const color = pct >= 70 ? '#15803d' : pct >= 40 ? '#b45309' : '#be123c';
+                    return `
                                     <tr>
                                         <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:600;">${subject}</td>
                                         <td style="padding:8px 10px;border:1px solid #e2e8f0;">${c} / ${t}</td>
                                         <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:700;color:${color};">${pct}%</td>
                                     </tr>
                                 `;
-                            }).join('')}
+                }).join('')}
                         </tbody>
                     </table>
                 `;
@@ -2058,7 +2529,8 @@
             doc.write(reportHtml);
             doc.close();
 
-            setTimeout(() => {
+            setTimeout(() =>
+            {
                 printFrame.contentWindow.focus();
                 printFrame.contentWindow.print();
             }, 250);
@@ -2066,18 +2538,22 @@
 
         const THEME_KEY = 'codequest_theme';
 
-        function applyTheme(mode) {
+        function applyTheme(mode)
+        {
             const btn = document.getElementById('theme-toggle-btn');
-            if (mode === 'light') {
+            if (mode === 'light')
+            {
                 document.documentElement.classList.add('light-mode');
                 if (btn) btn.textContent = '🌙 Dark';
-            } else {
+            } else
+            {
                 document.documentElement.classList.remove('light-mode');
                 if (btn) btn.textContent = '☀️ Light';
             }
         }
 
-        function toggleTheme() {
+        function toggleTheme()
+        {
             const isLight = document.documentElement.classList.contains('light-mode');
             const next = isLight ? 'dark' : 'light';
             localStorage.setItem(THEME_KEY, next);
@@ -2087,37 +2563,152 @@
         // Apply saved theme immediately on load
         applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
-     const CODELAB_TEMPLATES = {
-    c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
-    cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello from CodeQuest C++ Lab!" << endl;\n    return 0;\n}`,
-    csharp: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from CodeQuest C# Lab!");\n    }\n}`,
-    java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CodeQuest Java Lab!");\n    }\n}`,
-    python: `print("Hello from CodeQuest Python Lab!")`,
-    javascript: `console.log("Hello from CodeQuest JavaScript Lab!");`,
-    typescript: `const msg: string = "Hello from CodeQuest TypeScript Lab!";\nconsole.log(msg);`,
-    go: `package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from CodeQuest Go Lab!")\n}`,
-    rust: `fn main() {\n    println!("Hello from CodeQuest Rust Lab!");\n}`,
-    php: `<?php\necho "Hello from CodeQuest PHP Lab!\\n";\n?>`,
-    ruby: `puts "Hello from CodeQuest Ruby Lab!"`,
-    sql: `CREATE TABLE students (id INTEGER, name TEXT, score INTEGER);\nINSERT INTO students VALUES (1, 'Kiran', 95), (2, 'Barsha', 88);\nSELECT * FROM students ORDER BY score DESC;`
-};
-
+        const CODELAB_TEMPLATES = {
+            c: `#include <stdio.h>\n\nint main() {\n    printf("Hello from CodeQuest C Lab!\\n");\n    return 0;\n}`,
+            cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello from CodeQuest C++ Lab!" << endl;\n    return 0;\n}`,
+            csharp: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from CodeQuest C# Lab!");\n    }\n}`,
+            java: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CodeQuest Java Lab!");\n    }\n}`,
+            python: `print("Hello from CodeQuest Python Lab!")`,
+            javascript: `console.log("Hello from CodeQuest JavaScript Lab!");`,
+            typescript: `const msg: string = "Hello from CodeQuest TypeScript Lab!";\nconsole.log(msg);`,
+            go: `package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from CodeQuest Go Lab!")\n}`,
+            rust: `fn main() {\n    println!("Hello from CodeQuest Rust Lab!");\n}`,
+            php: `<?php\necho "Hello from CodeQuest PHP Lab!\\n";\n?>`,
+            ruby: `puts "Hello from CodeQuest Ruby Lab!"`,
+            sql: `CREATE TABLE students (id INTEGER, name TEXT, score INTEGER);\nINSERT INTO students VALUES (1, 'Kiran', 95), (2, 'Barsha', 88);\nSELECT * FROM students ORDER BY score DESC;`
+        };
         let lastOutputText = '';
         let aiCooldownActive = false;
 
-        function openCodeLab() {
-            // 1. Lock Code Lab behind Pro
-            if (!isProUser()) {
-                if (typeof openProModal === 'function') {
-                    openProModal();
-                } else {
-                    alert('Please unlock CodeQuest Pro to access Live Code Lab!');
-                }
+        /* === CODE LAB 30-MINUTE FREE TRIAL + LIVE TIMER + PRO LOCK === */
+        let codeLabTrialInterval = null;
+        const CODELAB_FREE_LIMIT_MS = 30 * 60 * 1000; // 30 minutes
+
+        function getCodeLabUsedMs()
+        {
+            return parseInt(localStorage.getItem('cq_codelab_used_ms') || '0', 10);
+        }
+
+        function formatTrialTime(ms)
+        {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function updateCodeLabTimerUI()
+        {
+            const lab = document.getElementById('screen-codelab');
+            if (!lab) return;
+
+            let badge = document.getElementById('codelab-trial-badge');
+
+            // Hide badge if user is Pro
+            if (isProUser())
+            {
+                if (badge) badge.remove();
                 return;
             }
 
-            // 2. Hide all other screens (including pro-hub-section)
-            ['screen-setup', 'screen-game', 'screen-results', 'pro-hub-section'].forEach(id => {
+            // Create badge once at the top of Code Lab
+            if (!badge)
+            {
+                badge = document.createElement('div');
+                badge.id = 'codelab-trial-badge';
+                badge.className = 'w-fit mx-auto mb-3 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 flex items-center gap-1.5 shadow-sm';
+                lab.prepend(badge);
+            }
+
+            const remaining = CODELAB_FREE_LIMIT_MS - getCodeLabUsedMs();
+            badge.textContent = `⏱️ Free Trial: ${formatTrialTime(remaining)} left`;
+
+            // Turn red and pulse in the last 60 seconds
+            if (remaining <= 60 * 1000)
+            {
+                badge.className = 'w-fit mx-auto mb-3 px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/50 flex items-center gap-1.5 shadow-sm animate-pulse';
+            }
+        }
+
+        function lockCodeLabForTrialEnd()
+        {
+            if (codeLabTrialInterval)
+            {
+                clearInterval(codeLabTrialInterval);
+                codeLabTrialInterval = null;
+            }
+            const lab = document.getElementById('screen-codelab');
+            if (lab) lab.classList.add('hidden');
+            const setup = document.getElementById('screen-setup');
+            if (setup) setup.classList.remove('hidden');
+            document.getElementById('pro-hub-section')?.classList.remove('hidden');
+
+            if (typeof openProModal === 'function')
+            {
+                openProModal();
+                const msgEl = document.getElementById('pro-code-msg');
+                if (msgEl)
+                {
+                    msgEl.textContent = '⏱️ Your 30-minute free Code Lab trial has ended! Unlock CodeQuest Pro for unlimited access + Placement Pack.';
+                    msgEl.className = 'text-xs text-amber-300 font-semibold mt-2 text-center';
+                }
+            } else
+            {
+                alert('Your 30-minute free Code Lab trial has ended! Please unlock CodeQuest Pro to continue.');
+            }
+        }
+
+        function startCodeLabTrialTimer()
+        {
+            if (codeLabTrialInterval) clearInterval(codeLabTrialInterval);
+
+            // Show immediately when opening Code Lab
+            updateCodeLabTimerUI();
+
+            codeLabTrialInterval = setInterval(() =>
+            {
+                if (isProUser())
+                {
+                    clearInterval(codeLabTrialInterval);
+                    codeLabTrialInterval = null;
+                    updateCodeLabTimerUI();
+                    return;
+                }
+                const lab = document.getElementById('screen-codelab');
+                // Pause timer if student leaves the Code Lab screen
+                if (!lab || lab.classList.contains('hidden'))
+                {
+                    clearInterval(codeLabTrialInterval);
+                    codeLabTrialInterval = null;
+                    return;
+                }
+
+                const used = getCodeLabUsedMs() + 1000;
+                localStorage.setItem('cq_codelab_used_ms', String(used));
+                updateCodeLabTimerUI();
+
+                if (used >= CODELAB_FREE_LIMIT_MS)
+                {
+                    lockCodeLabForTrialEnd();
+                }
+            }, 1000);
+        }
+
+        function openCodeLab()
+        {
+            // 1. Check 20-minute trial if NOT a Pro user
+            if (!isProUser())
+            {
+                if (getCodeLabUsedMs() >= CODELAB_FREE_LIMIT_MS)
+                {
+                    lockCodeLabForTrialEnd();
+                    return;
+                }
+            }
+
+            // 2. Hide all other screens (including Daily, Interview, Flashcards)
+            ['screen-setup', 'screen-game', 'screen-results', 'pro-hub-section', 'screen-daily', 'screen-interview', 'screen-flashcards'].forEach(id =>
+            {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
@@ -2126,20 +2717,105 @@
             document.getElementById('screen-codelab').classList.remove('hidden');
             const editor = document.getElementById('codelab-editor');
             if (editor && !editor.value.trim()) loadCodeLabTemplate();
+
+            // 4. Start the 30-minute countdown for free users
+            if (!isProUser())
+            {
+                startCodeLabTrialTimer();
+            }
         }
 
-        function closeCodeLab() {
+        function closeCodeLab()
+        {
+            if (codeLabTrialInterval)
+            {
+                clearInterval(codeLabTrialInterval);
+                codeLabTrialInterval = null;
+            }
             document.getElementById('screen-codelab').classList.add('hidden');
             document.getElementById('screen-setup').classList.remove('hidden');
             document.getElementById('pro-hub-section')?.classList.remove('hidden');
         }
 
-        function loadCodeLabTemplate() {
+        const CODELAB_STORAGE_PREFIX = 'codequest_lab_';
+
+        function loadCodeLabTemplate()
+        {
             const lang = document.getElementById('codelab-lang').value;
-            document.getElementById('codelab-editor').value = CODELAB_TEMPLATES[lang] || '';
+            const editor = document.getElementById('codelab-editor');
+            const saved = localStorage.getItem(CODELAB_STORAGE_PREFIX + lang);
+
+            editor.value = saved !== null ? saved : (CODELAB_TEMPLATES[lang] || '');
         }
 
-        async function runCodeLab() {
+        function resetCodeLab()
+        {
+            const lang = document.getElementById('codelab-lang').value;
+            const editor = document.getElementById('codelab-editor');
+
+            localStorage.removeItem(CODELAB_STORAGE_PREFIX + lang);
+            editor.value = CODELAB_TEMPLATES[lang] || '';
+        }
+
+        async function copyCodeLab()
+        {
+            const editor = document.getElementById('codelab-editor');
+            const btn = document.getElementById('btn-copy-code');
+            const original = btn.textContent;
+
+            try
+            {
+                await navigator.clipboard.writeText(editor.value);
+                btn.textContent = '✓ Copied!';
+            } catch
+            {
+                editor.select();
+                document.execCommand('copy');
+                btn.textContent = '✓ Copied!';
+            }
+
+            setTimeout(() =>
+            {
+                btn.textContent = original;
+            }, 1500);
+        }
+
+        // Enable Tab-key indentation (4 spaces) + auto-save on every edit
+        (function setupCodeLabEditor()
+        {
+            const editor = document.getElementById('codelab-editor');
+            if (!editor) return;
+
+            editor.addEventListener('keydown', (e) =>
+            {
+                if (e.key === 'Tab')
+                {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    const spaces = '    '; // 4 spaces
+
+                    editor.value = editor.value.substring(0, start) + spaces + editor.value.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + spaces.length;
+
+                    // Trigger auto-save immediately after inserting spaces
+                    const lang = document.getElementById('codelab-lang').value;
+                    localStorage.setItem(CODELAB_STORAGE_PREFIX + lang, editor.value);
+                }
+            });
+
+            editor.addEventListener('input', () =>
+            {
+                const lang = document.getElementById('codelab-lang').value;
+                localStorage.setItem(CODELAB_STORAGE_PREFIX + lang, editor.value);
+            });
+
+            // Load saved code (or default template) on page open
+            loadCodeLabTemplate();
+        })();
+
+        async function runCodeLab()
+        {
             const lang = document.getElementById('codelab-lang').value;
             const code = document.getElementById('codelab-editor').value;
             const stdin = document.getElementById('codelab-stdin').value;
@@ -2153,8 +2829,9 @@
             outEl.classList.add('text-emerald-300');
             outEl.textContent = 'Compiling and executing...';
 
-            try {
-                const res = await fetch('/.netlify/functions/run-code', {
+            try
+            {
+                const res = await fetch('/api/run-code', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ language: lang, code, stdin })
@@ -2162,23 +2839,40 @@
                 if (!res.ok) throw new Error('Backend function not connected yet (Step 3).');
                 const data = await res.json();
                 lastOutputText = data.output || data.error || '(No output)';
-                if (data.error) {
+                if (data.error)
+                {
                     outEl.classList.remove('text-emerald-300');
                     outEl.classList.add('text-rose-300');
                 }
                 outEl.textContent = lastOutputText;
                 statusEl.textContent = data.error ? 'Error' : 'Done';
-            } catch (err) {
+            } catch (err)
+            {
                 outEl.classList.remove('text-emerald-300');
                 outEl.classList.add('text-amber-300');
                 outEl.textContent = err.message;
                 statusEl.textContent = 'Not wired yet';
-            } finally {
+            } finally
+            {
                 btn.disabled = false;
             }
         }
 
-       function formatAIText(text) {
+        function formatAIText(text)
+        {
+            const safe = (text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            return safe
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-900/70 text-sky-300 font-mono text-xs">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function formatAIText(text)
+        {
             const safe = (text || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -2198,6 +2892,7 @@
             const box = document.getElementById('codelab-ai-box');
             const textEl = document.getElementById('codelab-ai-text');
             const btn = document.getElementById('btn-ask-ai');
+            const originalLabel = btn.innerHTML;
 
             box.classList.remove('hidden');
             textEl.textContent = 'Thinking...';
@@ -2206,7 +2901,7 @@
 
             try
             {
-                const res = await fetch('/.netlify/functions/ask-ai', {
+                const res = await fetch('/api/ask-ai', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ language: lang, code, output: lastOutputText })
@@ -2219,11 +2914,25 @@
                 textEl.textContent = err.message;
             } finally
             {
-                setTimeout(() =>
+                let remaining = 15;
+                btn.textContent = `Wait ${remaining}s...`;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+
+                const timer = setInterval(() =>
                 {
-                    aiCooldownActive = false;
-                    btn.disabled = false;
-                }, 15000); // 15s cooldown to protect your free Gemini quota
+                    remaining -= 1;
+                    if (remaining > 0)
+                    {
+                        btn.textContent = `Wait ${remaining}s...`;
+                    } else
+                    {
+                        clearInterval(timer);
+                        aiCooldownActive = false;
+                        btn.disabled = false;
+                        btn.innerHTML = originalLabel;
+                        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    }
+                }, 1000);
             }
         }
     </script>
