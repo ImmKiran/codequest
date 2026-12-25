@@ -29,12 +29,9 @@ ${output || '(No output yet)'}
 
 Briefly explain what went wrong (or what the code does if there is no error) and give one clear hint to improve or fix it. Keep it short, beginner-friendly, and avoid rewriting the entire solution unless necessary.`;
 
-        // Active models tried in order if one hits 503 (high demand) or 429 (rate limit)
         const MODELS = [
-            'gemini-4-hydrogen',
-            'gemini-3.8-flash',
             'gemini-3.5-flash-lite',
-            'gemini-3.1-flash-lite'
+            'gemini-2.5-flash-lite'
         ];
 
         let hint = null;
@@ -42,11 +39,14 @@ Briefly explain what went wrong (or what the code does if there is no error) and
 
         for (const model of MODELS) {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
 
             try {
                 const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }] }]
                     })
@@ -62,20 +62,25 @@ Briefly explain what went wrong (or what the code does if there is no error) and
                     }
                 }
 
-                lastError = data?.error?.message || lastError;
+                lastError = data?.error?.message || `HTTP ${response.status}`;
 
-                // Only fall back to the next model on 503 (high demand) or 429 (rate limit)
-                if (response.status !== 503 && response.status !== 429) {
+                if (response.status !== 503 && response.status !== 429 && response.status !== 404) {
                     break;
                 }
             } catch (fetchErr) {
-                lastError = fetchErr.message;
+                lastError = fetchErr.name === 'AbortError'
+                    ? `Timeout calling ${model}`
+                    : fetchErr.message;
+            } finally {
+                clearTimeout(timeoutId);
             }
         }
 
-        return res.status(200).json({
-            hint: hint || lastError
-        });
+        if (!hint) {
+            return res.status(502).json({ error: lastError });
+        }
+
+        return res.status(200).json({ hint });
     } catch (err) {
         return res.status(500).json({ error: 'AI error: ' + err.message });
     }
